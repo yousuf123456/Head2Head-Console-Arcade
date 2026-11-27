@@ -21,6 +21,17 @@ void testNIM1() {
     drawSticks(0);
 }
 
+// NIM-2 read and check a move
+void testNIM2() {
+    cout << "\n=== NIM-2 ===\n";
+    // Type: 4 (refused), 0 (refused), then 3
+    check("with 21 left, 3 is allowed", readTake(21, "Ali") == 3);
+    // Type: 3 (refused: only 2 left), then 2
+    check("with 2 left, 3 is refused", readTake(2, "Sara") == 2);
+    // Type: 1
+    check("with 1 left, 1 is allowed", readTake(1, "Ali") == 1);
+}
+
 int main() {
     srand(time(0));
     int n;
@@ -28,5 +39,6 @@ int main() {
     cin >> n;
     // ===== paste each piece's line below this one =====
     if (n == 1 || n == 0) testNIM1();
+    if (n == 2 || n == 0) testNIM2();
     return 0;
 }
