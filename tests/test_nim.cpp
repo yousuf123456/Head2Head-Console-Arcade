@@ -31,6 +31,14 @@ void testNIM2() {
     // Type: 1
     check("with 1 left, 1 is allowed", readTake(1, "Ali") == 1);
 }
+// NIM-3 full game
+void testNIM3() {
+    cout << "\n=== NIM-3 ===\n";
+    // Play a whole game. Remember who takes the last stick: that player must LOSE.
+    int r = playNim("Ali", "Sara");
+    cout << "playNim returned " << r << " (1 = Ali won, 2 = Sara won)\n";
+    check("the result is 1 or 2, never 0", r == 1 || r == 2);
+}
 
 int main() {
     srand(time(0));
@@ -40,5 +48,6 @@ int main() {
     // ===== paste each piece's line below this one =====
     if (n == 1 || n == 0) testNIM1();
     if (n == 2 || n == 0) testNIM2();
+    if (n == 3 || n == 0) testNIM3();
     return 0;
 }
