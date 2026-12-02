@@ -84,6 +84,15 @@ void testRXN3() {
     check("Sara finishes first -> 2", raceRound(combo, 3, "Ali", "Sara") == 2);
 }
 
+// RXN-5 best-of-five match
+void testRXN5() {
+    cout << "\n=== RXN-5 ===\n";
+    // Two players: try one false start on purpose in round 2.
+    int r = playReactionDuel("Ali", "Sara");
+    cout << "playReactionDuel returned " << r << "\n";
+    check("the result is 1 or 2", r == 1 || r == 2);
+}
+
 int main() {
     srand(time(0));
     int n;
@@ -95,6 +104,7 @@ int main() {
     if (n == 4 || n == 0) testRXN4();
     if (n == 2 || n == 0) testRXN2();
     if (n == 3 || n == 0) testRXN3();
+    if (n == 5 || n == 0) testRXN5();
 
     return 0;
 }

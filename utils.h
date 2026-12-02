@@ -1,7 +1,7 @@
 #include <string>
 using namespace std;
 
-void pauseScreen(); // Pauses the program until user presses enter
+void pauseScreen(string prompt = "Press Enter to continue!"); // Pauses the program until user presses enter
 void clearScreen(); // Clears the console screen
 void printHeader(const string& title, int width = 40); // Prints a title with equal signs on both sides, default width is 40
 

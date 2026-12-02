@@ -16,8 +16,11 @@ void clearScreen(){
 }
 
 // To pause the program until user presses enter
-void pauseScreen(){
-    cout << "Press Enter to continue!";
+void pauseScreen(string prompt){
+    cout << prompt;
+
+    // Clears the bad inputs or any remaining input from buffer so cin.get do not read that and continue
+    cin.ignore(1000, '\n');
 
     // Waits till the user presses enter
     cin.get();

@@ -75,6 +75,8 @@ int waitForGo(int waitMs) {
 
     auto start = chrono::steady_clock::now();
 
+    cout << "Wait for round to start!" << endl;
+
     while (elapsedTimeInMs(start) < waitMs) {
         if (_kbhit()) {
             // tolower function returns the ASCII equivalent value of the charecter
@@ -136,4 +138,94 @@ int raceRound(const char combo[2][3], int length, const string& p1, const string
         }
     }
 
+}
+
+void roundResult(int current_round, int winner, const string& p1, const string& p2, int p1_round_wins, int p2_round_wins) {
+        cout << "ROUND " << current_round << "\n\n";
+
+        if(winner == 1) cout << p1 << " wins this round!" << endl;
+        if(winner == 2) cout << p2 << " wins this round!" << endl;
+
+        cout << "\t\t" << p1 << " " << p1_round_wins << " : " << p2_round_wins << " " << p2 << "\n\n";
+
+        current_round += 1;
+}
+
+int playReactionDuel(const string& p1, const string& p2) {
+    const int TOTAL_ROUNDS = 5;
+    int p1_round_wins = 0;
+    int p2_round_wins = 0;
+
+    int current_round = 1;
+
+    char combo[2][3];
+    
+    for(int i = 1; i <= TOTAL_ROUNDS; i++) { 
+        cout << "ROUND " << current_round;
+        cout << "\t\t" << p1 << " " << p1_round_wins << " : " << p2_round_wins << " " << p2 << "\n\n";
+
+        int combinations_length = current_round < 3 ? current_round : 3; 
+        makeCombos(combo, combinations_length);
+
+        int early = waitForGo(randomInt(2000, 6000));
+
+        if(early == 1) {
+            p2_round_wins += 1;
+            current_round += 1;
+
+            clearScreen();
+            cout << p1 << " started too early! \n\n";
+            roundResult(current_round, 2, p1, p2, p1_round_wins, p2_round_wins);
+            pauseScreen();
+            clearScreen();
+
+            continue;
+        }
+
+        if(early == 2) {
+            p1_round_wins += 1;
+            current_round += 1;
+
+            clearScreen();
+            cout << p2 << " started too early! \n";
+            roundResult(current_round, 1, p1, p2, p1_round_wins, p2_round_wins);
+            pauseScreen();
+            clearScreen();
+
+            continue;
+        }
+
+        cout << "\n\n\t>>>>>GO<<<<<\n" <<  endl;
+
+        int winner = raceRound(combo, combinations_length, p1, p2);
+
+        if(winner == 1) {
+            p1_round_wins += 1;
+        }
+
+        if(winner == 2){
+            p2_round_wins += 1;
+        }
+
+        if(p1_round_wins == 3) break;
+        if(p2_round_wins == 3) break;
+
+
+        clearScreen();
+        roundResult(current_round, winner, p1, p2, p1_round_wins, p2_round_wins);
+        pauseScreen();
+        clearScreen();
+
+        current_round += 1;
+    }
+
+    if(p1_round_wins == 3) {
+ return 1;
+    };
+
+    if(p2_round_wins == 3) {
+ return 2;
+    };
+
+    return 0;
 }
