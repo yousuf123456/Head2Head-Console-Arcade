@@ -61,7 +61,7 @@ int readInt(const string& prompt, int min, int max){
         cin.ignore(1000, '\n');
 
         // Recursively call the function again to ask for valid input this time
-        readInt(prompt, min, max); 
+        return readInt(prompt, min, max); 
     } else {
         cin.ignore(1000, '\n'); // Remove the auto newline or unwanted letters character left in the buffer after reading the integer
         cout << "You entered: " << value << endl;
