@@ -87,7 +87,7 @@ bool readYesNo(const string& prompt){
         cin.ignore(1000, '\n'); 
 
         // Recursively call the function again to ask for valid input this time
-        readYesNo(prompt); 
+        return readYesNo(prompt); 
     } else {
         cin.ignore(1000, '\n'); 
 
