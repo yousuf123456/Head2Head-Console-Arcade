@@ -22,6 +22,18 @@ void testLB1() {
     check("the original list is unchanged", players[0].name == "a" && players[2].name == "c");
 }
 
+// LB-2 show the leaderboard (check by eye)
+void testLB2() {
+    cout << "\n=== LB-2 ===\n";
+    vector<Player> players(3);
+    players[0].name = "sara";   players[0].points = 30;  players[0].wins = 9;   players[0].draws = 3;  players[0].losses = 6;
+    players[1].name = "ali";    players[1].points = 41;  players[1].wins = 12;  players[1].draws = 5;  players[1].losses = 5;
+    players[2].name = "hamza";  players[2].points = 12;  players[2].wins = 4;   players[2].losses = 5;
+    showLeaderboard(players);
+
+    vector<Player> empty;
+    showLeaderboard(empty);
+}
 
 
 int main() {
@@ -32,6 +44,7 @@ int main() {
     // ===== paste each piece's line below this one =====
 
     if (n == 1 || n == 0) testLB1();
+    if (n == 2 || n == 0) testLB2();
 
 
     
