@@ -1,5 +1,6 @@
 #include <iostream>
-#include "../utils.h" // to use readInt function from other file
+#include "../utils.h" // to use readInt function from other file ,
+// ../ is used becz it shows go up one folder as its outside game folder
 #include <cctype>     // added to use isdigit ready made function
 using namespace std;
 
@@ -16,24 +17,25 @@ void drawBoard(const char board[3][3])
         // loop c for columns
         for (int c = 0; c < 3; c++)
         {
-            for (int c = 0; c < 3; c++)
+            // printing elements row wise
+            cout << " " << board[r][c];
 
-            { // printing elements row wise
-                cout << board[r][c] << " ";
-
-                // c<2 as no | needed after last element of each row
-                if (c < 2)
-                {
-
-                    cout << " | ";
-                }
+            // c<2 as no | needed after last element of each row
+            if (c < 2)
+            {
+                cout << " |";
             }
-            cout << endl
-                 << "---+---+---" << endl;
+        }
+
+        cout << endl;
+
+        // r<2 as no line needed under last row
+        if (r < 2)
+        {
+            cout << "---+---+---" << endl;
         }
     }
 }
-
 void makeMove(char board[3][3], const string &name, char mark)
 {
     while (true)
@@ -107,3 +109,54 @@ bool hasWon(const char board[3][3], char mark)
     }
     return false;
 }
+
+// one full game of tictactor is played here
+// if player 1 wins return 1, 2 if p2 wins and 0 if draw
+int playTicTacToe(const string &p1, const string &p2)
+{
+
+    // making a board fill with 1-9
+    char board[3][3];
+    for (int r = 0; r < 3; r++)
+    {
+        for (int c = 0; c < 3; c++)
+        {
+            board[r][c] = '1' + r * 3 + c;
+        }
+    }
+    // coin toss chooses who plays first
+    int xPlayer = coinToss();
+    int current = xPlayer;
+    while (true)
+    {
+        // this turn's player name and mark
+        string name = (current == 1) ? p1 : p2;
+        char mark = (current == xPlayer) ? 'X' : 'O';
+
+        // show the board and let the player move
+        clearScreen();
+        drawBoard(board);
+        makeMove(board, name, mark);
+
+        // did this player just win?
+        if (hasWon(board, mark))
+        {
+            clearScreen();
+            drawBoard(board);
+            cout << name << " wins!" << endl;
+            return current;
+        }
+
+        // board full and nobody won = draw
+        if (isFull(board))
+        {
+            clearScreen();
+            drawBoard(board);
+            cout << "It's a draw!" << endl;
+            return 0;
+        }
+
+        // switch player: 1 becomes 2, 2 becomes 1
+        current = 3 - current;
+    } // end of while loop
+} // end of playTicTacToe
