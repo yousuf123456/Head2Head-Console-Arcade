@@ -113,7 +113,7 @@ string readWord(const string& prompt){
         cin.ignore(1000, '\n');
 
         // Recursively call the function again to ask for valid input this time
-        readWord(prompt); 
+        return readWord(prompt); 
     } else {
         cin.ignore(1000, '\n'); 
 
