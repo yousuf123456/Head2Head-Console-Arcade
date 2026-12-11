@@ -1,0 +1,38 @@
+#include "accounts.h"
+#include <fstream>
+
+using namespace std;
+
+// Reads every player saved in players.txt into a list.
+// Each line is: name pin points wins draws losses   (e.g. "ali 1234 41 12 5 5")
+// If the file does not exist yet, it is created empty and an empty list is returned.
+// Out: the list of all saved players.
+vector<Player> loadPlayers() {
+    vector<Player> players;
+
+    fstream file;
+    file.open(PLAYERS_FILE, ios::in);   // ios::in = open for reading
+
+    // No file yet (first run): create an empty one so later saves have a file to write to
+    if (!file.is_open()) {
+        file.open(PLAYERS_FILE, ios::out);   // ios::out = open for writing (creates the file)
+        file.close();
+        return players;
+    }
+
+    // Read in the same order savePlayers writes: name, PIN, points, wins, draws, losses.
+    // Keep reading until the end of the file (eof = end of file).
+    while (!file.eof()) {
+        Player p;
+        file >> p.name >> p.pin >> p.points >> p.wins >> p.draws >> p.losses;
+
+        // Handles the empty read after the file's last newline: that read fails (eof is only set
+        // after a failed read), so no player was read and we stop instead of adding an empty one
+        if (file.fail()) break;
+
+        players.push_back(p);
+    }
+
+    file.close();
+    return players;
+}
