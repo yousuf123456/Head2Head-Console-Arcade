@@ -40,6 +40,16 @@ void testADM2() {
     listPlayers(none);
 }
 
+// ADM-3 view match log, newest first (check by eye)
+void testADM3() {
+    cout << "\n=== ADM-3 ===\n";
+    vector<Match> matches = {
+        {"13-11-2026", "18:00", "ali", "sara", "Nim",    "ali"},
+        {"14-11-2026", "12:40", "ali", "sara", "Wordle", "sara"},
+        {"15-11-2026", "09:10", "ali", "sara", "Pig",    "draw"},
+    };
+    showMatchLog(matches);
+}
 
 
 int main() {
@@ -51,6 +61,7 @@ int main() {
 
     if (n == 1 || n == 0) testADM1();
     if (n == 2 || n == 0) testADM2();
+    if (n == 3 || n == 0) testADM3();
     
     return 0;
 }

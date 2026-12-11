@@ -7,3 +7,4 @@ string loadAdminPassword();
 void saveAdminPassword(const string& password);
 bool adminLogin(int triesLeft);
 void listPlayers(const vector<Player>& players);
+void showMatchLog(const vector<Match>& matches);

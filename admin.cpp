@@ -76,3 +76,23 @@ void listPlayers(const vector<Player>& players){
         << setw(4) << players[i].losses << endl;
     }
 }
+
+// Purpose: displays the data and record of the matches. the match logs are printed in the order 
+// of "newest first", the latest matches will be displayed first.
+// In: vector of structs matches. const & is used so that the data provided is read-only.
+// Out: Nothing, the function only prints the match log.
+void showMatchLog(const vector<Match>& matches){
+
+    if (matches.size() == 0)  { 
+        cout << "No matches yet" << endl;
+        return;
+    }
+
+    for (int i = matches.size() - 1; i >= 0; i--){
+        cout << left << setw(12) << matches[i].date << setw(7) << matches[i].time 
+        << setw(10) << matches[i].p1 << " vs " << setw(10) << matches[i].p2 
+        << setw(13) << matches[i].game << matches[i].winner << endl;
+    }
+}
+
+
