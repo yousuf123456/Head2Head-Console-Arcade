@@ -28,6 +28,18 @@ void testADM1() {
     check("3 wrong tries -> false", adminLogin(3) == false);
 }
 
+// ADM-2 view all players (check by eye)
+void testADM2() {
+    cout << "\n=== ADM-2 ===\n";
+    vector<Player> players(2);
+    players[0].name = "ali";   players[0].pin = "1234";  players[0].points = 41;  players[0].wins = 12;
+    players[1].name = "sara";  players[1].pin = "1111";  players[1].points = 30;  players[1].wins = 9;
+    listPlayers(players);
+
+    vector<Player> none;
+    listPlayers(none);
+}
+
 
 
 int main() {
@@ -38,6 +50,7 @@ int main() {
     // ===== paste each piece's line below this one =====
 
     if (n == 1 || n == 0) testADM1();
+    if (n == 2 || n == 0) testADM2();
     
     return 0;
 }

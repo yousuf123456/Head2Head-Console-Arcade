@@ -2,6 +2,7 @@
 #include "utils.h"
 #include <iostream>
 #include <fstream>
+#include <iomanip>
 
 using namespace std;
 
@@ -52,3 +53,26 @@ bool adminLogin(int triesLeft) {
 
 }
 
+// Purpose: prints the list of total players registered inside the game in tabular form.
+// In: vector of struct players.
+// Out: nothing, the function only prints.
+
+// using const & so that the provided list is read-only and only data can be printed
+void listPlayers(const vector<Player>& players){
+    // printing no players if there are no players registered in the system
+    if (players.size() == 0){
+        cout << "No players yet" << endl;
+        return;
+    }
+    // printing the column titles
+    cout << left << setw(12) << "Name" << setw(5) << "Pts" 
+    << setw(4) << "W" << setw(4) << "D" << setw(4) << "L" << endl;
+    
+    // looping through the provided list and printing the data of each player
+    for (int i = 0; i < players.size(); i++){
+
+        cout << left << setw(12) << players[i].name << setw(5) << players[i].points 
+        << setw(4) << players[i].wins << setw(4) << players[i].draws 
+        << setw(4) << players[i].losses << endl;
+    }
+}
