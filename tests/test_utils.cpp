@@ -41,10 +41,9 @@ void testF2() {
     printHeader("HEAD-TO-HEAD HISTORY");
     printHeader("A VERY LONG TITLE THAT FILLS THE LINE");
 
-    int n;
-    cout << "Type any number and press Enter: ";
-    cin >> n;
-    pauseScreen();          // must WAIT here until you press Enter again
+    // readInt removes its own Enter, just like every input in the real app
+    readInt("Type any number from 1 to 9 and press Enter: ", 1, 9);
+    pauseScreen();          // must WAIT here until you press Enter ONCE more
     clearScreen();
     cout << "The screen was cleared. Test finished.\n";
 }

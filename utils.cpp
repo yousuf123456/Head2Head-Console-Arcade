@@ -19,18 +19,18 @@ void clearScreen(){
 void pauseScreen(string prompt){
     cout << prompt;
 
-    // Clears the bad inputs or any remaining input from buffer so cin.get do not read that and continue
+    // Waits till the user presses Enter, and throws away anything typed before it.
+    // Only ONE ignore is needed: readInt, readYesNo and readWord already remove their own
+    // Enter from the buffer, so an extra cin.get() here would make the user press Enter twice.
     cin.ignore(1000, '\n');
-
-    // Waits till the user presses enter
-    cin.get();
 }
 
 // title taken as reference for fast and memory efficient execution, no unnecessary copy is made
 // To print a title with equal signs on both sides
 void printHeader(const string& title, int width ){
     // Calculating the number of equal signs to print on each side of the title
-    int side_equals_width = (width - title.length()) / 2; 
+    // (int) because length() is unsigned: without it a title longer than width would wrap around to a huge number
+    int side_equals_width = (width - (int)title.length()) / 2;
 
     // Printing left side equal signs
     for (int i = 1; i <= side_equals_width; i++){
@@ -64,7 +64,6 @@ int readInt(const string& prompt, int min, int max){
         return readInt(prompt, min, max); 
     } else {
         cin.ignore(1000, '\n'); // Remove the auto newline or unwanted letters character left in the buffer after reading the integer
-        cout << "You entered: " << value << endl;
         return value;
     }
 
