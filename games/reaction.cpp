@@ -33,10 +33,10 @@ void makeCombos(char combo[2][3], int length) {
 
 int keyOwner(char key) {
     // Outer loop for the rows (players)
-    for(int i = 0; i < size(KEYS); i++){
+    for(int i = 0; i < 2; i++){
 
         // Inner loop for the keys of each player
-        for(int j = 0; j < size(KEYS[i]); j++){
+        for(int j = 0; j < NUMBER_OF_POSSIBLE_KEYS; j++){
             // i = 0 for player 1, i = 1 for player 2, so we return i + 1
             if(key == KEYS[i][j]) return i + 1; 
         }
@@ -136,96 +136,81 @@ int raceRound(const char combo[2][3], int length, const string& p1, const string
                 drawProgress(p2, combo[1], length, p2_progress);
             }
         }
+
+        // Pauses the loop for 5ms so it does not use the whole processor while waiting for keys
+        this_thread::sleep_for(chrono::milliseconds(5));
     }
 
 }
 
-void roundResult(int current_round, int winner, const string& p1, const string& p2, int p1_round_wins, int p2_round_wins) {
-        cout << "ROUND " << current_round << "\n\n";
+// Waits until Enter is pressed, using _getch like the rest of this game.
+// (pauseScreen reads with cin, which never sees the keys _getch already took,
+//  so keys pressed in the race would be left behind and confuse it.)
+void waitForEnter() {
+    // Throw away any keys still waiting from the race
+    while (_kbhit()) _getch();
 
-        if(winner == 1) cout << p1 << " wins this round!" << endl;
-        if(winner == 2) cout << p2 << " wins this round!" << endl;
+    cout << "Press Enter to continue!";
 
-        cout << "\t\t" << p1 << " " << p1_round_wins << " : " << p2_round_wins << " " << p2 << "\n\n";
-
-        current_round += 1;
+    // Enter is read by _getch as '\r'; every other key is ignored
+    while (_getch() != '\r') {}
 }
 
+// Shows who won the round and the match score so far
+void roundResult(int current_round, int winner, const string& p1, const string& p2, int p1_round_wins, int p2_round_wins) {
+    cout << "ROUND " << current_round << "\n\n";
+
+    if(winner == 1) cout << p1 << " wins this round!" << endl;
+    if(winner == 2) cout << p2 << " wins this round!" << endl;
+
+    cout << "\t\t" << p1 << " " << p1_round_wins << " : " << p2_round_wins << " " << p2 << "\n\n";
+}
+
+// Plays a best-of-5 match: rounds go on until one player has 3 round wins.
+// A round always has a winner, so the match lasts at most 5 rounds.
+// Returns 1 if p1 wins the match, 2 if p2 wins (never 0).
 int playReactionDuel(const string& p1, const string& p2) {
-    const int TOTAL_ROUNDS = 5;
+    const int WINS_NEEDED = 3;
     int p1_round_wins = 0;
     int p2_round_wins = 0;
 
     int current_round = 1;
 
     char combo[2][3];
-    
-    for(int i = 1; i <= TOTAL_ROUNDS; i++) { 
+
+    while(p1_round_wins < WINS_NEEDED && p2_round_wins < WINS_NEEDED) {
+        clearScreen();
         cout << "ROUND " << current_round;
         cout << "\t\t" << p1 << " " << p1_round_wins << " : " << p2_round_wins << " " << p2 << "\n\n";
 
-        int combinations_length = current_round < 3 ? current_round : 3; 
+        // Round 1 has 1 key, round 2 has 2 keys, round 3 onwards has 3 keys
+        int combinations_length = current_round < 3 ? current_round : 3;
         makeCombos(combo, combinations_length);
 
+        int winner;
         int early = waitForGo(randomInt(2000, 6000));
 
-        if(early == 1) {
-            p2_round_wins += 1;
-            current_round += 1;
+        if(early != 0) {
+            // Pressing before GO gives the round to the other player (3 - 1 = 2, 3 - 2 = 1)
+            winner = 3 - early;
 
             clearScreen();
-            cout << p1 << " started too early! \n\n";
-            roundResult(current_round, 2, p1, p2, p1_round_wins, p2_round_wins);
-            pauseScreen();
+            cout << (early == 1 ? p1 : p2) << " started too early!\n\n";
+        } else {
+            cout << "\n\n\t>>>>>GO<<<<<\n" << endl;
+            winner = raceRound(combo, combinations_length, p1, p2);
             clearScreen();
-
-            continue;
         }
 
-        if(early == 2) {
-            p1_round_wins += 1;
-            current_round += 1;
+        if(winner == 1) p1_round_wins++;
+        else p2_round_wins++;
 
-            clearScreen();
-            cout << p2 << " started too early! \n";
-            roundResult(current_round, 1, p1, p2, p1_round_wins, p2_round_wins);
-            pauseScreen();
-            clearScreen();
-
-            continue;
-        }
-
-        cout << "\n\n\t>>>>>GO<<<<<\n" <<  endl;
-
-        int winner = raceRound(combo, combinations_length, p1, p2);
-
-        if(winner == 1) {
-            p1_round_wins += 1;
-        }
-
-        if(winner == 2){
-            p2_round_wins += 1;
-        }
-
-        if(p1_round_wins == 3) break;
-        if(p2_round_wins == 3) break;
-
-
-        clearScreen();
         roundResult(current_round, winner, p1, p2, p1_round_wins, p2_round_wins);
-        pauseScreen();
-        clearScreen();
+        waitForEnter();
 
-        current_round += 1;
+        current_round++;
     }
 
-    if(p1_round_wins == 3) {
- return 1;
-    };
-
-    if(p2_round_wins == 3) {
- return 2;
-    };
-
-    return 0;
+    if(p1_round_wins == WINS_NEEDED) return 1;
+    return 2;
 }
