@@ -109,7 +109,44 @@ int playGame(int game, const string& p1, const string& p2) {
     }
 }
 
-// The main menu: the main function from which every part of the app is reached.
+// The screen shown after every game: who won, then what to do next.
+// It does not clear the screen first, so the game's last picture (e.g. the final board) stays visible.
+// p1, p2 are pointers: the addresses of the two players (p1->name reaches the name).
+// Returns the choice: 1 = Rematch, 2 = Another Game, 3 = Back.
+int resultScreen(int game, int result, Player* p1, Player* p2,
+                 vector<Player>& players, vector<Match>& matches) {
+    // recordResult(*p1, *p2, gameName(game), result, players, matches);   // WAITING: Yousuf, HIS-3
+
+    cout << "\n";
+    printHeader("RESULT");
+    cout << "  " << gameName(game) << ": ";
+
+    if (result == 1)      cout << p1->name << " wins!\n";
+    else if (result == 2) cout << p2->name << " wins!\n";
+    else                  cout << "It's a draw!\n";
+
+    cout << "\n  1. Rematch   2. Another Game   3. Back\n\n";
+    return readInt("Choose: ", 1, 3);
+}
+
+// Choose a game -> rules -> play -> result, again and again until the players choose Back.
+// Used by Quick Play now and by the lobby (APP-4) later, so the loop is written only once.
+void gameLoop(Player* p1, Player* p2, vector<Player>& players, vector<Match>& matches) {
+    int g = gameMenu();
+
+    // g == 0 means Back, so playGame is only ever called with a real game number
+    while (g != 0) {
+        showRules(g);
+        int r = playGame(g, p1->name, p2->name);
+        int next = resultScreen(g, r, p1, p2, players, matches);
+
+        if (next == 2) g = gameMenu();   // Another Game: choose again (0 ends the loop)
+        else if (next == 3) break;       // Back
+        // next == 1: Rematch, g stays the same so the same game starts again
+    }
+}
+
+// The main menu:the main function from which every part of the app is reached.
 // Loops until the user picks Exit, then returns so runApp and main can finish.
 // players, matches are references: the menu works on the app's real lists, not copies.
 void mainMenu(vector<Player>& players, vector<Match>& matches) {
@@ -126,11 +163,14 @@ void mainMenu(vector<Player>& players, vector<Match>& matches) {
         int choice = readInt("Choose: ", 1, 4);
 
         switch (choice) {
-            case 1:
+            case 1: {   // { } because variables are declared inside this case
                 // startSession(players, matches);                   // WAITING: Yousuf, APP-3
-                cout << "Start Session coming soon\n";               // TEMPORARY
-                pauseScreen();                                       // TEMPORARY
+                Player guest1, guest2;                               // TEMPORARY: two guests straight to the games
+                guest1.name = "Player1";  guest1.isGuest = true;     // TEMPORARY
+                guest2.name = "Player2";  guest2.isGuest = true;     // TEMPORARY
+                gameLoop(&guest1, &guest2, players, matches);        // TEMPORARY
                 break;
+            }
 
             case 2:
                 clearScreen();
