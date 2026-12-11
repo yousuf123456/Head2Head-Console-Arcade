@@ -1,4 +1,6 @@
 #include <vector>
+#include <ctime>     // time() for srand
+#include <cstdlib>   // srand
 #include "utils.h"
 #include "common.h"
 
@@ -39,3 +41,7 @@ void runApp() {
     startUp(players, matches);
     showSplash();
 }
+
+void mainMenu(vector<Player>& players, vector<Match>& matches){
+    
+};

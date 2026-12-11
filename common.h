@@ -8,7 +8,6 @@ using namespace std;
 struct Player {
     string name;
     string pin;
-    int age;
     int points = 0, wins = 0, draws = 0, losses = 0;
     bool isGuest = false;
 };
@@ -28,9 +27,11 @@ const string HANGMAN_WORDS_FILE = "data/hangman_words.txt";
 const int WIN_POINTS = 3, DRAW_POINTS = 1; 
 
 // Game names (kept constant so they are not mistakenly changed in the code)
-const string GAME_TIC_TAC_TOE = "Tic-Tac-Toe";
+// ONE WORD each, no spaces: matches.txt is read with >>, which stops at a space,
+// so "Reaction Duel" would be split in two and break loading the match history.
+const string GAME_TIC_TAC_TOE = "TicTacToe";
 const string GAME_HANGMAN = "Hangman";
-const string GAME_NIM = "Nim Sticks";
+const string GAME_NIM = "Nim";
+const string GAME_REACTION_DUEL = "ReactionDuel";
 const string GAME_WORDLE = "Wordle";
-const string GAME_GREEDY = "Greedy Roll";
-const string GAME_REACTION_DUEL = "Reaction Duel";
+const string GAME_PIG = "Pig";
