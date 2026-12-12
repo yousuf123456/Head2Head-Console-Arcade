@@ -108,3 +108,46 @@ void recordResult(Player& p1, Player& p2, const string& game, int result,
     appendMatch(m);
     // savePlayers(players);   // WAITING: Orainub, ACC-2
 }
+
+// Works out the whole rivalry between two players from the match list.
+// In: matches = every saved match (const &: read without copying, cannot be changed),
+//     a, b = the two players' names.
+// Out: one H2HStats struct holding all the numbers (a struct lets a function return many values).
+// A match saved as "b a" counts the same as "a b"; matches with anyone else are ignored.
+H2HStats computeHeadToHead(const vector<Match>& matches, const string& a, const string& b) {
+    H2HStats s;
+    vector<Match> pairMatches;   // only the matches between a and b, oldest first
+
+    for (int i = 0; i < (int)matches.size(); i++) {
+        Match m = matches[i];
+
+        // Keep the match only if it was a against b, in either order
+        if ((m.p1 == a && m.p2 == b) || (m.p1 == b && m.p2 == a)) {
+            s.matches++;
+            pairMatches.push_back(m);
+
+            if (m.winner == a) {
+                s.winsA++;
+                s.pointsA += WIN_POINTS;
+            } else if (m.winner == b) {
+                s.winsB++;
+                s.pointsB += WIN_POINTS;
+            } else if (m.winner == "draw") {
+                s.draws++;
+                s.pointsA += DRAW_POINTS;
+                s.pointsB += DRAW_POINTS;
+            }
+        }
+    }
+
+    // Last five: new matches are always added at the end, so the newest are the last ones.
+    // Start 5 from the end, or at 0 if they have played fewer than 5 matches.
+    int start = (int)pairMatches.size() - 5;
+    if (start < 0) start = 0;
+
+    for (int i = start; i < (int)pairMatches.size(); i++) {
+        s.lastFive.push_back(pairMatches[i]);
+    }
+
+    return s;
+}

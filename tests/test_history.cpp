@@ -68,6 +68,29 @@ void testHIS3() {
     check("a guest match changes nothing", players[0].points == 4 && matches.size() == 2);
 }
 
+// HIS-4 head-to-head numbers
+void testHIS4() {
+    cout << "\n=== HIS-4 ===\n";
+    vector<Match> m = {
+        {"d", "t", "ali",  "sara",  "TicTacToe", "ali"},
+        {"d", "t", "sara", "ali",   "Pig",       "ali"},      // order swapped: still counts
+        {"d", "t", "ali",  "hamza", "Nim",       "ali"},      // another pair: ignored
+        {"d", "t", "ali",  "sara",  "Wordle",    "draw"},
+        {"d", "t", "sara", "ali",   "Nim",       "sara"},
+        {"d", "t", "ali",  "sara",  "Pig",       "ali"},
+        {"d", "t", "ali",  "sara",  "Hangman",   "ali"},
+    };
+    H2HStats s = computeHeadToHead(m, "ali", "sara");
+    check("6 matches between ali and sara", s.matches == 6);
+    check("ali 4 wins, sara 1 win, 1 draw", s.winsA == 4 && s.winsB == 1 && s.draws == 1);
+    check("points: ali 13, sara 4", s.pointsA == 13 && s.pointsB == 4);
+    check("five recent matches kept", s.lastFive.size() == 5);
+    check("the oldest of them is the swapped Pig match", s.lastFive.size() == 5 && s.lastFive[0].game == "Pig" && s.lastFive[0].p1 == "sara");
+    check("the newest is last", s.lastFive.size() == 5 && s.lastFive[4].game == "Hangman");
+
+    check("a pair that never played has 0 matches", computeHeadToHead(m, "sara", "hamza").matches == 0);
+}
+
 int main() {
     srand(time(0));
     int n;
@@ -77,6 +100,7 @@ int main() {
     if (n == 1 || n == 0) testHIS1();
     if (n == 2 || n == 0) testHIS2();
     if (n == 3 || n == 0) testHIS3();
+    if (n == 4 || n == 0) testHIS4();
 
     return 0;
 }
