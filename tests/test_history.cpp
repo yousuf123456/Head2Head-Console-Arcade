@@ -91,6 +91,31 @@ void testHIS4() {
     check("a pair that never played has 0 matches", computeHeadToHead(m, "sara", "hamza").matches == 0);
 }
 
+// HIS-5 head-to-head screen and lobby line
+void testHIS5() {
+    cout << "\n=== HIS-5 ===\n";
+    H2HStats s;
+    check("no matches -> First match!", rivalryLine(s, "Ali", "Sara") == "First match!");
+
+    s.matches = 14;  s.winsA = 8;  s.winsB = 4;  s.draws = 2;
+    string line = rivalryLine(s, "Ali", "Sara");
+    cout << "Lobby line: " << line << "\n";
+    // find() gives the position of some text, or string::npos if it is not there
+    check("says Ali leads", line.find("Ali leads") != string::npos);
+    check("shows 8 - 4", line.find("8 - 4") != string::npos);
+    check("mentions the draws", line.find("2 draws") != string::npos);
+
+    s.winsA = 4;  s.winsB = 8;
+    check("Sara leads when she has more wins", rivalryLine(s, "Ali", "Sara").find("Sara leads 8 - 4") != string::npos);
+    s.winsA = 3;  s.winsB = 3;
+    check("equal wins -> Level", rivalryLine(s, "Ali", "Sara").find("Level") != string::npos);
+
+    // By eye: compare with the App Guide mock-up
+    s.winsA = 8;  s.winsB = 4;
+    s.lastFive = { {"14-11-2026", "12:40", "ali", "sara", "Pig", "ali"} };
+    showHeadToHead(s, "Ali", "Sara");
+}
+
 int main() {
     srand(time(0));
     int n;
@@ -101,6 +126,7 @@ int main() {
     if (n == 2 || n == 0) testHIS2();
     if (n == 3 || n == 0) testHIS3();
     if (n == 4 || n == 0) testHIS4();
+    if (n == 5 || n == 0) testHIS5();
 
     return 0;
 }

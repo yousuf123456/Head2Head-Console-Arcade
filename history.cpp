@@ -2,6 +2,7 @@
 #include "utils.h"      // todayDate, nowTime
 #include "accounts.h"   // savePlayers (Orainub, ACC-2)
 #include <fstream>
+#include <iomanip>      // setw, to line up the columns of the head-to-head screen
 
 using namespace std;
 
@@ -150,4 +151,47 @@ H2HStats computeHeadToHead(const vector<Match>& matches, const string& a, const 
     }
 
     return s;
+}
+
+// Prints the rivalry screen between a and b: totals, points and their last 5 matches.
+// In: s = the numbers from computeHeadToHead, a, b = the two names (all const &: read only).
+void showHeadToHead(const H2HStats& s, const string& a, const string& b) {
+    printHeader(a + " vs " + b);
+
+    cout << "  Played " << s.matches << "    "
+         << a << " " << s.winsA << " - " << s.winsB << " " << b
+         << "    Draws " << s.draws << "\n";
+    cout << "  Points       " << a << " " << s.pointsA << " - " << s.pointsB << " " << b << "\n";
+
+    cout << "  Last 5:\n";
+    if (s.lastFive.size() == 0) {
+        cout << "    No matches yet\n";
+        return;
+    }
+
+    // left << setw(12) pads each value to 12 characters so the columns line up
+    for (int i = 0; i < (int)s.lastFive.size(); i++) {
+        cout << "    " << left << setw(12) << s.lastFive[i].date
+             << setw(12) << s.lastFive[i].game << s.lastFive[i].winner << "\n";
+    }
+}
+
+// Returns one sentence summing up the rivalry, for the lobby and the result screen.
+// e.g. "ali leads 8 - 4 (2 draws)", "Level at 3 - 3", or "First match!" if they never played.
+string rivalryLine(const H2HStats& s, const string& a, const string& b) {
+    if (s.matches == 0) return "First match!";
+
+    string line;
+    if (s.winsA > s.winsB)
+        line = a + " leads " + to_string(s.winsA) + " - " + to_string(s.winsB);
+    else if (s.winsB > s.winsA)
+        line = b + " leads " + to_string(s.winsB) + " - " + to_string(s.winsA);
+    else
+        line = "Level at " + to_string(s.winsA) + " - " + to_string(s.winsB);
+
+    // Mention the draws, with "draw" (one) or "draws" (more than one)
+    if (s.draws == 1)     line += " (1 draw)";
+    else if (s.draws > 1) line += " (" + to_string(s.draws) + " draws)";
+
+    return line;
 }
