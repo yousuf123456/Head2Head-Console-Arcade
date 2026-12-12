@@ -37,3 +37,16 @@ vector<Match> loadMatches() {
     file.close();
     return matches;
 }
+
+// Adds one match as a new last line of matches.txt, keeping every line already there.
+// In: m = the match to save (const &: read without copying, and cannot be changed).
+void appendMatch(const Match& m) {
+    fstream file;
+    file.open(MATCHES_FILE, ios::app);   // ios::app = append: write at the end instead of wiping the file
+
+    // Same order loadMatches reads: date, time, p1, p2, game, winner
+    file << m.date << " " << m.time << " " << m.p1 << " " << m.p2 << " "
+         << m.game << " " << m.winner << endl;
+
+    file.close();
+}

@@ -27,6 +27,23 @@ void testHIS1() {
     check("a missing file gives 0 matches", loadMatches().size() == 0);
 }
 
+// HIS-2 append one match
+void testHIS2() {
+    cout << "\n=== HIS-2 ===\n";
+    remove(MATCHES_FILE.c_str());          // start with no file
+    Match a = {"15-11-2026", "10:00", "ali", "sara", "Nim", "sara"};
+    Match b = {"15-11-2026", "10:05", "ali", "sara", "Pig", "draw"};
+    appendMatch(a);
+    appendMatch(b);
+
+    ifstream in(MATCHES_FILE);
+    string line1, line2;
+    getline(in, line1);
+    getline(in, line2);
+    check("the first match is still there", line1 == "15-11-2026 10:00 ali sara Nim sara");
+    check("the second match was added after it", line2 == "15-11-2026 10:05 ali sara Pig draw");
+}
+
 int main() {
     srand(time(0));
     int n;
@@ -34,6 +51,7 @@ int main() {
     cin >> n;
     // ===== paste each piece's line below this one =====
     if (n == 1 || n == 0) testHIS1();
+    if (n == 2 || n == 0) testHIS2();
 
     return 0;
 }
