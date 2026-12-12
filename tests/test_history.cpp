@@ -44,6 +44,30 @@ void testHIS2() {
     check("the second match was added after it", line2 == "15-11-2026 10:05 ali sara Pig draw");
 }
 
+// HIS-3 record a result
+void testHIS3() {
+    cout << "\n=== HIS-3 ===\n";
+    vector<Player> players(2);
+    players[0].name = "ali";   players[0].pin = "1234";
+    players[1].name = "sara";  players[1].pin = "1111";
+    vector<Match> matches;
+
+    recordResult(players[0], players[1], "Nim", 1, players, matches);      // ali wins
+    check("the winner gets 3 points and a win", players[0].points == 3 && players[0].wins == 1);
+    check("the loser gets a loss", players[1].points == 0 && players[1].losses == 1);
+    check("the match is added to the list", matches.size() == 1 && matches[0].winner == "ali" && matches[0].game == "Nim");
+
+    recordResult(players[0], players[1], "Pig", 0, players, matches);      // draw
+    check("a draw gives 1 point each", players[0].points == 4 && players[1].points == 1);
+    check("a draw is saved as \"draw\"", matches.size() == 2 && matches[1].winner == "draw");
+
+    Player guest;
+    guest.name = "Guest2";
+    guest.isGuest = true;
+    recordResult(players[0], guest, "Nim", 1, players, matches);           // guest match
+    check("a guest match changes nothing", players[0].points == 4 && matches.size() == 2);
+}
+
 int main() {
     srand(time(0));
     int n;
@@ -52,6 +76,7 @@ int main() {
     // ===== paste each piece's line below this one =====
     if (n == 1 || n == 0) testHIS1();
     if (n == 2 || n == 0) testHIS2();
+    if (n == 3 || n == 0) testHIS3();
 
     return 0;
 }

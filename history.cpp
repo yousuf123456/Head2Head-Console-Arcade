@@ -1,4 +1,6 @@
 #include "history.h"
+#include "utils.h"      // todayDate, nowTime
+#include "accounts.h"   // savePlayers (Orainub, ACC-2)
 #include <fstream>
 
 using namespace std;
@@ -49,4 +51,60 @@ void appendMatch(const Match& m) {
          << m.game << " " << m.winner << endl;
 
     file.close();
+}
+
+// Adds one outcome to one player's numbers.
+// In: p = the player (& so the caller's real player changes, not a copy),
+//     outcome = 'W' (win), 'D' (draw) or 'L' (loss).
+void applyOutcome(Player& p, char outcome) {
+    if (outcome == 'W') {
+        p.points += WIN_POINTS;
+        p.wins++;
+    } else if (outcome == 'D') {
+        p.points += DRAW_POINTS;
+        p.draws++;
+    } else if (outcome == 'L') {
+        p.losses++;
+    }
+}
+
+// Turns a game result into points and saves it: called after every game.
+// In: p1, p2 = the two players (references into the players list, so the list itself changes),
+//     game = the game's name, result = 1 (p1 won), 2 (p2 won) or 0 (draw),
+//     players, matches = the app's real lists.
+// A match with a guest is never saved and changes nobody's numbers.
+void recordResult(Player& p1, Player& p2, const string& game, int result,
+                  vector<Player>& players, vector<Match>& matches) {
+    if (p1.isGuest || p2.isGuest) return;
+
+    // Turn the result into one letter per player
+    char outcome1, outcome2;
+    if (result == 1) {
+        outcome1 = 'W';  outcome2 = 'L';
+    } else if (result == 2) {
+        outcome1 = 'L';  outcome2 = 'W';
+    } else {
+        outcome1 = 'D';  outcome2 = 'D';
+    }
+
+    applyOutcome(p1, outcome1);
+    applyOutcome(p2, outcome2);
+
+    // The match record: winner is the winner's name, or "draw"
+    Match m;
+    m.date = todayDate();
+    m.time = nowTime();
+    m.p1 = p1.name;
+    m.p2 = p2.name;
+    m.game = game;
+    
+    if (result == 1)      m.winner = p1.name;
+    else if (result == 2) m.winner = p2.name;
+    else                  m.winner = "draw";
+
+    // Save: in memory (the app's list) and on disk (matches.txt).
+    // p1 and p2 refer to players inside the list, so the list already holds the new numbers.
+    matches.push_back(m);
+    appendMatch(m);
+    // savePlayers(players);   // WAITING: Orainub, ACC-2
 }
