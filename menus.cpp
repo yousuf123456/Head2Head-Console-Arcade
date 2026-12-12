@@ -133,8 +133,14 @@ int resultScreen(int game, int result, Player* p1, Player* p2,
     else if (result == 2) cout << p2->name << " wins!\n";
     else                  cout << "It's a draw!\n";
 
-    // recordResult saves nothing when a guest played, so say so
-    if (p1->isGuest || p2->isGuest) cout << "  Guest match - not saved\n";
+    // recordResult saves nothing when a guest played, so say so;
+    // otherwise show the rivalry, which now includes this match
+    if (p1->isGuest || p2->isGuest) {
+        cout << "  Guest match - not saved\n";
+    } else {
+        H2HStats s = computeHeadToHead(matches, p1->name, p2->name);
+        cout << "  " << rivalryLine(s, p1->name, p2->name) << "\n";
+    }
 
     cout << "\n  1. Rematch   2. Another Game   3. Back\n\n";
     return readInt("Choose: ", 1, 3);
