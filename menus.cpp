@@ -3,6 +3,8 @@
 #include <cstdlib>   // srand
 #include "utils.h"
 #include "common.h"
+#include "accounts.h"      // loadPlayers (Yousuf, ACC-1)
+#include "history.h"       // loadMatches (Yousuf, HIS-1)
 #include "leaderboard.h"   // showLeaderboard (Afnan, LB-2)
 #include "admin.h"         // adminLogin (Afnan, ADM-1)
 #include "games/games.h"   // playTicTacToe, playNim, playReactionDuel
@@ -58,12 +60,17 @@ void showSplash()
     pauseScreen("");   // the banner already says Press Enter
 }
 
+// Prepares the app once at the start: randomness and all saved data.
+// players, matches are references: they fill runApp's real lists, not copies.
 void startUp(vector<Player>& players, vector<Match>& matches) {
-    srand(time(0));
-    // players = loadPlayers();                 // put the saved players into runApp's list
-    // matches = loadMatches();                 // the same for the saved matches
+    srand(time(0));                          // once per run, so random numbers differ each run
 
-    // players.reserve(players.size() + 100);   // room to grow (see below)
+    players = loadPlayers();                 // put the saved players into runApp's list
+    matches = loadMatches();                 // the same for the saved matches
+
+    // Room to grow: if the list never has to move in memory when players are added,
+    // the pointers to the signed-in players (Player*) stay valid
+    players.reserve(players.size() + 100);
 }
 
 // Shows the list of games and returns the choice: 1-3 = a game, 0 = Back
