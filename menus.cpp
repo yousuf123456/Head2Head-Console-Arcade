@@ -122,7 +122,8 @@ int playGame(int game, const string& p1, const string& p2) {
 // Returns the choice: 1 = Rematch, 2 = Another Game, 3 = Back.
 int resultScreen(int game, int result, Player* p1, Player* p2,
                  vector<Player>& players, vector<Match>& matches) {
-    // recordResult(*p1, *p2, gameName(game), result, players, matches);   // WAITING: Yousuf, HIS-3
+    // Save the result first (points + match). *p1 = the player that p1 points to.
+    recordResult(*p1, *p2, gameName(game), result, players, matches);
 
     cout << "\n";
     printHeader("RESULT");
@@ -131,6 +132,9 @@ int resultScreen(int game, int result, Player* p1, Player* p2,
     if (result == 1)      cout << p1->name << " wins!\n";
     else if (result == 2) cout << p2->name << " wins!\n";
     else                  cout << "It's a draw!\n";
+
+    // recordResult saves nothing when a guest played, so say so
+    if (p1->isGuest || p2->isGuest) cout << "  Guest match - not saved\n";
 
     cout << "\n  1. Rematch   2. Another Game   3. Back\n\n";
     return readInt("Choose: ", 1, 3);
