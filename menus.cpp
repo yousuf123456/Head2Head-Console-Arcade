@@ -163,6 +163,92 @@ void gameLoop(Player* p1, Player* p2, vector<Player>& players, vector<Match>& ma
     }
 }
 
+// The lobby: the home screen while two players are signed in.
+// Shows both names and their rivalry, and loops until End Session.
+// p1, p2 are pointers to the two players; *p1 is the player itself (needed where a function wants Player&).
+void lobby(Player* p1, Player* p2, vector<Player>& players, vector<Match>& matches) {
+    while (true) {
+        clearScreen();
+        printHeader("LOBBY");
+        cout << "  " << p1->name << "  vs  " << p2->name << "\n";
+
+        // Rivalry line only for two real players (guest matches are never saved).
+        // Worked out again each time round, so it includes the games just played.
+        if (!p1->isGuest && !p2->isGuest) {
+            H2HStats s = computeHeadToHead(matches, p1->name, p2->name);
+            cout << "  " << rivalryLine(s, p1->name, p2->name) << "\n";
+        }
+
+        cout << "\n  1. Play a Game\n";
+        cout << "  2. Head-to-Head\n";
+        cout << "  3. " << p1->name << "'s Profile\n";
+        cout << "  4. " << p2->name << "'s Profile\n";
+        cout << "  5. End Session\n\n";
+
+        int choice = readInt("Choose: ", 1, 5);
+
+        switch (choice) {
+            case 1:
+                gameLoop(p1, p2, players, matches);
+                break;
+
+            case 2:
+                clearScreen();
+                // A head-to-head needs two real players
+                if (p1->isGuest || p2->isGuest) {
+                    cout << "Not available for guests\n";
+                } else {
+                    H2HStats s = computeHeadToHead(matches, p1->name, p2->name);
+                    showHeadToHead(s, p1->name, p2->name);
+                }
+                pauseScreen();
+                break;
+
+            case 3:
+                clearScreen();
+                // A profile only needs that one player to be real
+                if (p1->isGuest) cout << "Not available for guests\n";
+                else {
+                    ProfileStats s = computeProfile(*p1, matches);
+                    showProfile(*p1, s);
+                }
+                pauseScreen();
+                break;
+
+            case 4:
+                clearScreen();
+                if (p2->isGuest) cout << "Not available for guests\n";
+                else {
+                    ProfileStats s = computeProfile(*p2, matches);
+                    showProfile(*p2, s);
+                }
+                pauseScreen();
+                break;
+
+            case 5:
+                return;   // End Session: back to startSession, then the main menu
+        }
+    }
+}
+
+// Starts a session: Player 1 signs in, then Player 2, then both go to the lobby.
+// Choosing Back at either sign-in returns to the main menu.
+void startSession(vector<Player>& players, vector<Match>& matches) {
+    // A place for each player to live if they choose to play as a guest
+    Player guest1, guest2;
+
+    // Player* p1 = signInScreen(players, 1, nullptr, guest1);   // WAITING: Orainub, ACC-7
+    // if (p1 == nullptr) return;                                 // WAITING: Orainub, ACC-7
+    // Player* p2 = signInScreen(players, 2, p1, guest2);        // WAITING: Orainub, ACC-7
+    // if (p2 == nullptr) return;                                 // WAITING: Orainub, ACC-7
+    guest1.name = "Player1";  guest1.isGuest = true;             // TEMPORARY
+    guest2.name = "Player2";  guest2.isGuest = true;             // TEMPORARY
+    Player* p1 = &guest1;                                        // TEMPORARY
+    Player* p2 = &guest2;                                        // TEMPORARY
+
+    lobby(p1, p2, players, matches);
+}
+
 // The main menu:the main function from which every part of the app is reached.
 // Loops until the user picks Exit, then returns so runApp and main can finish.
 // players, matches are references: the menu works on the app's real lists, not copies.
@@ -180,14 +266,9 @@ void mainMenu(vector<Player>& players, vector<Match>& matches) {
         int choice = readInt("Choose: ", 1, 4);
 
         switch (choice) {
-            case 1: {   // { } because variables are declared inside this case
-                // startSession(players, matches);                   // WAITING: Yousuf, APP-3
-                Player guest1, guest2;                               // TEMPORARY: two guests straight to the games
-                guest1.name = "Player1";  guest1.isGuest = true;     // TEMPORARY
-                guest2.name = "Player2";  guest2.isGuest = true;     // TEMPORARY
-                gameLoop(&guest1, &guest2, players, matches);        // TEMPORARY
+            case 1:
+                startSession(players, matches);
                 break;
-            }
 
             case 2:
                 clearScreen();
