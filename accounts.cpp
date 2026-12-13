@@ -36,3 +36,18 @@ vector<Player> loadPlayers() {
     file.close();
     return players;
 }
+#include "accounts.h"
+
+// searches the list for a player with this name
+// returns the address of that player, or nullptr if not found
+Player* findPlayer(vector<Player>& players, const string& name)
+{
+    for (int i = 0; i < players.size(); i++)
+    {
+        if (players[i].name == name)
+        {
+            return &players[i];
+        }
+    }
+    return nullptr;
+}

@@ -30,6 +30,22 @@ void testACC1() {
     ifstream again(PLAYERS_FILE);
     check("the missing file was created", (bool)again);
 }
+// ACC-3 find a player
+void testACC3() {
+    cout << "\n=== ACC-3 ===\n";
+    vector<Player> players(2);
+    players[0].name = "ali";
+    players[1].name = "sara";
+
+    Player* p = findPlayer(players, "sara");
+    check("sara was found", p != nullptr);
+    if (p != nullptr) {
+        p->wins++;                      // change through the pointer...
+        check("...changes the real record in the vector", players[1].wins == 1);
+        check("the pointer holds the address of players[1]", p == &players[1]);
+    }
+    check("an unknown name gives nullptr", findPlayer(players, "zed") == nullptr);
+}
 
 int main() {
     srand(time(0));
@@ -38,6 +54,7 @@ int main() {
     cin >> n;
     // ===== paste each piece's line below this one =====
     if (n == 1 || n == 0) testACC1();
+    if (n == 3 || n == 0) testACC3();
 
     return 0;
 }
