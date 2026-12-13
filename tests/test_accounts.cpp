@@ -47,6 +47,35 @@ void testACC3() {
     check("an unknown name gives nullptr", findPlayer(players, "zed") == nullptr);
 }
 
+
+// ACC-2 save players
+void testACC2() {
+    cout << "\n=== ACC-2 ===\n";
+    vector<Player> players(3);
+    players[0].name = "ali";    players[0].pin = "1234";
+    players[0].points = 9;      players[0].wins = 3;   players[0].losses = 1;
+    players[1].name = "Guest1"; players[1].isGuest = true;           // must NOT be saved
+    players[2].name = "sara";   players[2].pin = "1111";
+    players[2].points = 4;      players[2].wins = 1;   players[2].draws = 1;   players[2].losses = 2;
+
+    savePlayers(players);
+
+    // Read the file back, one whole line at a time (getline reads a full line)
+    ifstream in(PLAYERS_FILE);
+    string line1, line2, line3;
+    getline(in, line1);
+    getline(in, line2);
+    bool hasThirdLine = (bool)getline(in, line3);
+
+    check("first line is ali's record", line1 == "ali 1234 9 3 0 1");
+    check("second line is sara's record", line2 == "sara 1111 4 1 1 2");
+    check("the guest was not saved (only 2 lines)", !hasThirdLine);
+}
+
+
+
+
+
 int main() {
     srand(time(0));
     int n;
@@ -55,6 +84,7 @@ int main() {
     // ===== paste each piece's line below this one =====
     if (n == 1 || n == 0) testACC1();
     if (n == 3 || n == 0) testACC3();
+    if (n == 2 || n == 0) testACC2();
 
     return 0;
 }
