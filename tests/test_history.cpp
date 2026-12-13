@@ -116,6 +116,33 @@ void testHIS5() {
     showHeadToHead(s, "Ali", "Sara");
 }
 
+// HIS-6 profile numbers and recursive streak
+void testHIS6() {
+    cout << "\n=== HIS-6 ===\n";
+    vector<Match> m = {
+        {"d", "t", "ali",  "sara",  "Nim",    "sara"},     // ali lost
+        {"d", "t", "ali",  "sara",  "Pig",    "ali"},      // ali won
+        {"d", "t", "sara", "hamza", "Nim",    "sara"},     // ali not in it: skipped
+        {"d", "t", "ali",  "hamza", "Wordle", "ali"},      // ali won
+        {"d", "t", "sara", "ali",   "Pig",    "ali"},      // ali won (newest)
+    };
+    int last = m.size() - 1;
+    check("ali's streak is 3", countStreak(m, "ali", last) == 3);
+    check("sara's streak is 0 (her newest match was a loss)", countStreak(m, "sara", last) == 0);
+    check("index -1 (no matches) -> 0", countStreak(m, "ali", -1) == 0);
+
+    Player ali;
+    ali.name = "ali";  ali.wins = 3;  ali.losses = 1;
+    ProfileStats s = computeProfile(ali, m);
+    check("win rate is 75%", s.winRate > 74.9 && s.winRate < 75.1);
+    check("the streak is inside the profile", s.streak == 3);
+
+    Player newbie;
+    newbie.name = "zed";
+    ProfileStats z = computeProfile(newbie, m);
+    check("0 matches -> 0% and no crash", z.winRate == 0 && z.streak == 0);
+}
+
 int main() {
     srand(time(0));
     int n;
@@ -127,6 +154,7 @@ int main() {
     if (n == 3 || n == 0) testHIS3();
     if (n == 4 || n == 0) testHIS4();
     if (n == 5 || n == 0) testHIS5();
+    if (n == 6 || n == 0) testHIS6();
 
     return 0;
 }

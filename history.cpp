@@ -195,3 +195,42 @@ string rivalryLine(const H2HStats& s, const string& a, const string& b) {
 
     return line;
 }
+
+// RECURSIVE: counts how many matches in a row the player has won,
+// starting at matches[index] and going back one match per call.
+// In: matches = every saved match (oldest first), name = the player, index = the match to look at.
+// Out: the number of wins in a row.
+int countStreak(const vector<Match>& matches, const string& name, int index) {
+    // Stopping case: no matches left to look at
+    if (index < 0) return 0;
+
+    Match m = matches[index];
+
+    // The player is not in this match: skip it, it does not break the streak
+    if (m.p1 != name && m.p2 != name) return countStreak(matches, name, index - 1);
+
+    // The player won: this win counts, plus the streak before it
+    if (m.winner == name) return 1 + countStreak(matches, name, index - 1);
+
+    // A draw or a loss: the streak ends here
+    return 0;
+}
+
+// Works out the numbers for one player's profile: win rate and current winning streak.
+// In: p = the player, matches = every saved match (both const &: read only).
+// Out: one ProfileStats struct.
+ProfileStats computeProfile(const Player& p, const vector<Match>& matches) {
+    ProfileStats s;
+
+    // Win rate: wins as a percentage of all games played.
+    // 100.0 (not 100) makes it a decimal division: 6 / 11 -> 54.5, not 54.
+    // played == 0 is checked first, because dividing by zero is not allowed.
+    int played = p.wins + p.draws + p.losses;
+    if (played == 0) s.winRate = 0;
+    else s.winRate = p.wins * 100.0 / played;
+
+    // Streak: start from the newest match (the last one in the list).
+    s.streak = countStreak(matches, p.name, (int)matches.size() - 1);
+
+    return s;
+}
