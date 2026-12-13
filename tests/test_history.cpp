@@ -143,6 +143,17 @@ void testHIS6() {
     check("0 matches -> 0% and no crash", z.winRate == 0 && z.streak == 0);
 }
 
+// HIS-7 profile screen (check by eye)
+void testHIS7() {
+    cout << "\n=== HIS-7 ===\n";
+    Player ali;
+    ali.name = "ali";  ali.points = 41;  ali.wins = 12;  ali.draws = 5;  ali.losses = 5;
+    ProfileStats s;
+    s.winRate = 54.545;
+    s.streak = 3;
+    showProfile(ali, s);     // by eye: Win rate 55% (no decimals), Streak 3 wins in a row
+}
+
 int main() {
     srand(time(0));
     int n;
@@ -155,6 +166,7 @@ int main() {
     if (n == 4 || n == 0) testHIS4();
     if (n == 5 || n == 0) testHIS5();
     if (n == 6 || n == 0) testHIS6();
+    if (n == 7 || n == 0) testHIS7();
 
     return 0;
 }

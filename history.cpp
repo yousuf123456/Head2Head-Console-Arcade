@@ -3,6 +3,7 @@
 #include "accounts.h"   // savePlayers (Orainub, ACC-2)
 #include <fstream>
 #include <iomanip>      // setw, to line up the columns of the head-to-head screen
+#include <cmath>        // round, for the win rate on the profile screen
 
 using namespace std;
 
@@ -233,4 +234,21 @@ ProfileStats computeProfile(const Player& p, const vector<Match>& matches) {
     s.streak = countStreak(matches, p.name, (int)matches.size() - 1);
 
     return s;
+}
+
+// Prints one player's profile screen: points, record, win rate and streak.
+// In: p = the player, s = the numbers from computeProfile (both const &: read only).
+void showProfile(const Player& p, const ProfileStats& s) {
+    printHeader("PROFILE: " + p.name);
+
+    cout << "  Points   " << p.points << "\n";
+    cout << "  Record   " << p.wins << " W   " << p.draws << " D   " << p.losses << " L\n";
+
+    // round() rounds to the nearest whole number (54.545 -> 55); (int) then drops the ".0"
+    cout << "  Win rate " << (int)round(s.winRate) << "%\n";
+
+    cout << "  Streak   ";
+    if (s.streak == 0)      cout << "none\n";
+    else if (s.streak == 1) cout << "1 win in a row\n";
+    else                    cout << s.streak << " wins in a row\n";
 }
