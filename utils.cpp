@@ -7,6 +7,9 @@
 #include <sstream>
 
 #include <cstdlib>
+#include <fstream>   // for ifstream (reading files)
+#include <cctype>    // for toupper
+#include <vector>    // for vector
 
 using namespace std;
 
@@ -164,3 +167,35 @@ void handOver(const string& toName, const string& fromName){
 
     clearScreen();
 }; 
+
+
+// LOAD WORDS: reads a word list file and gives back every word in CAPITALS
+// if the file can't be opened, it gives back a small built-in list instead
+vector<string> loadWords(const string& path)
+{
+    vector<string> words;          // the list we will fill and give back
+    ifstream file(path);           // open the file for reading
+
+    // file could not be opened (missing or wrong name): use a backup list
+    if (!file)
+    {
+        cout << "Warning: could not open " << path << ", using built-in words." << endl;
+        return { "APPLE", "HOUSE", "PLANT", "MOUSE", "CHAIR" };
+    }
+
+    string word;                   // box for one word at a time
+
+    // read one word at a time; the loop stops by itself at the end of the file
+    while (file >> word)
+    {
+        // change every letter to a capital, e.g. "pencil" becomes "PENCIL"
+        for (int i = 0; i < word.length(); i++)
+        {
+            word[i] = toupper(word[i]);
+        }
+
+        words.push_back(word);     // add this word to the end of the list
+    }
+
+    return words;                  // give back the full list
+}

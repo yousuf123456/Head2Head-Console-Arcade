@@ -9,6 +9,7 @@
 #include <ctime>
 #include <fstream>
 #include <cstdio>
+#include <vector>
 
 // ===== test functions: paste each piece's test function below this line =====
 
@@ -96,6 +97,23 @@ void testF5() {
     cout << "(The pick was " << secret << ")\n";
 }
 
+// F-8 load a word list
+void testF8() {
+    cout << "\n=== F-8 ===\n";
+    ofstream out("tests/sample_words.txt");
+    out << "apple\nBanana\ncherry\n";
+    out.close();
+
+    vector<string> words = loadWords("tests/sample_words.txt");
+    check("3 words were loaded", words.size() == 3);
+    check("words are turned into capitals", words.size() == 3 && words[0] == "APPLE" && words[1] == "BANANA");
+
+    vector<string> backup = loadWords("tests/no_such_file.txt");
+    check("a missing file still gives some words", backup.size() > 0);
+
+    remove("tests/sample_words.txt");
+}
+
 int main() {
     srand(time(0));
     int n;
@@ -108,6 +126,7 @@ int main() {
     if (n == 3 || n == 0) testF3();
     if (n == 4 || n == 0) testF4();
     if (n == 5 || n == 0) testF5();
+    if (n == 8 || n == 0) testF8();
 
 
     return 0;
