@@ -72,6 +72,34 @@ void testACC2() {
     check("the guest was not saved (only 2 lines)", !hasThirdLine);
 }
 
+// ACC-4 register (type the answers shown below)
+void testACC4() {
+    cout << "\n=== ACC-4 ===\n";
+    vector<Player> players(1);
+    players[0].name = "ali";
+    players[0].pin = "1234";
+    players.reserve(10);     // room to grow, so the returned pointer stays valid
+
+    // Type, one per prompt:
+    //   ali               -> refused: name taken
+    //   Sara              -> accepted (stored as "sara")
+    //   12a4              -> refused: not all digits
+    //   123               -> refused: not 4 digits
+    //   1234, then 9999   -> refused: confirmation does not match
+    //   1234, then 1234   -> accepted
+    Player* p = registerPlayer(players);
+    check("a player was returned", p != nullptr);
+    check("name stored in lowercase", p != nullptr && p->name == "sara");
+    check("PIN stored", p != nullptr && p->pin == "1234");
+    check("the list now has 2 players", players.size() == 2);
+
+    // The last line of the file must be sara's
+    ifstream in(PLAYERS_FILE);
+    string line, last;
+    while (getline(in, line)) last = line;
+    check("sara was saved to the file straight away", last.substr(0, 9) == "sara 1234");
+}
+
 
 
 
@@ -85,6 +113,6 @@ int main() {
     if (n == 1 || n == 0) testACC1();
     if (n == 3 || n == 0) testACC3();
     if (n == 2 || n == 0) testACC2();
-
+    if (n == 4 || n == 0) testACC4();
     return 0;
 }
