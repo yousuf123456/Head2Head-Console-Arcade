@@ -124,6 +124,30 @@ void testACC5() {
 
 
 
+// ACC-7 sign-in screen (type the answers shown below)
+void testACC7() {
+    cout << "\n=== ACC-7 ===\n";
+    vector<Player> players(2);
+    players[0].name = "ali";   players[0].pin = "1234";
+    players[1].name = "sara";  players[1].pin = "1111";
+    players.reserve(10);
+    Player guest1, guest2;
+
+    // Player 1 - type: 1, ali, 1234
+    Player* p1 = signInScreen(players, 1, nullptr, guest1);
+    check("Player 1 is ali", p1 != nullptr && p1->name == "ali");
+
+    // Player 2 - type: 1, ali, 1234   (must be refused: already Player 1)
+    //      then type:  1, sara, 1111
+    Player* p2 = signInScreen(players, 2, p1, guest2);
+    check("Player 2 is sara", p2 != nullptr && p2->name == "sara");
+
+    // Type: 0   (Back)
+    check("Back returns nullptr", signInScreen(players, 2, p1, guest2) == nullptr);
+}
+
+
+
 int main() {
     srand(time(0));
     int n;
@@ -135,5 +159,6 @@ int main() {
     if (n == 2 || n == 0) testACC2();
     if (n == 4 || n == 0) testACC4();
     if (n == 5 || n == 0) testACC5();
+    if (n == 7 || n == 0) testACC7();
     return 0;
 }

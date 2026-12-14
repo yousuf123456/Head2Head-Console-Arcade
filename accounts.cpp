@@ -247,3 +247,59 @@ Player* loginPlayer(vector<Player>& players)
 
     return nullptr;           // 3 wrong PINs: login fails
 }
+
+
+
+// SIGN-IN SCREEN: lets one player Login or Register
+// playerNumber = 1 or 2 (shown in the title)
+// other = the player already signed in (Player 1), or nullptr when signing in Player 1
+// guestSlot = only for the optional Guest choice (not used yet)
+// gives back the player who signed in, or nullptr if they chose Back
+Player* signInScreen(vector<Player>& players, int playerNumber,
+                     const Player* other, Player& guestSlot)
+{
+    while (true) // keep showing the menu until someone signs in or goes back
+    {
+        // title bar, e.g.  ======= PLAYER 2 =======
+        printHeader("PLAYER " + to_string(playerNumber));
+
+        // the menu options
+        cout << "  1. Login" << endl;
+        cout << "  2. Register" << endl;
+        cout << "  0. Back" << endl;
+
+        // read the choice; readInt only accepts 0, 1 or 2
+        int choice = readInt("Choose: ", 0, 2);
+
+        Player* p = nullptr;  // will hold whoever signs in
+
+        // run the option they picked
+        switch (choice)
+        {
+            case 1:
+                p = loginPlayer(players);       // ACC-5
+                break;
+            case 2:
+                p = registerPlayer(players);    // ACC-4
+                break;
+            case 0:
+                return nullptr;                 // Back: nobody signed in
+        }
+
+        // login failed (wrong PIN / unknown name): show the menu again
+        if (p == nullptr)
+        {
+            continue;
+        }
+
+        // same account as Player 1? (both pointers hold the same address)
+        if (p == other)
+        {
+            cout << "Already signed in as Player 1." << endl;
+            continue;         // show the menu again
+        }
+
+        // success: give back the player who signed in
+        return p;
+    }
+}
