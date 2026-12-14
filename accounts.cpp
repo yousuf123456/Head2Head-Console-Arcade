@@ -80,6 +80,11 @@ void savePlayers(const vector<Player> &players)
     }
 }
 
+
+
+
+
+
 // REGISTER: creates a brand-new account
 // asks for a username and a PIN, checks both, adds the player to the list,
 // saves the file, and gives back the address of the new player
@@ -170,4 +175,75 @@ Player *registerPlayer(vector<Player> &players)
     // players.back() = the last player in the list (the one we just added)
     // & = its address, so the rest of the app can update this exact player
     return &players.back();
+}
+
+// CHECK PIN (recursive): asks for the player's PIN
+// gives back true if they type it right before running out of tries
+bool checkPin(const Player* p, int triesLeft)
+{
+    // STOPPING CASE: no tries left, so give up
+    if (triesLeft == 0)
+    {
+        cout << "Too many wrong tries." << endl;
+        return false;
+    }
+
+    // ask for the PIN
+    string pin = readWord("PIN: ");
+
+    // right PIN: success
+    if (pin == p->pin)        // p->pin = the PIN of the player that p points to
+    {
+        return true;
+    }
+
+    // wrong PIN: say how many tries are left after this one
+    cout << "Wrong PIN, " << triesLeft - 1 << " tries left." << endl;
+
+    // RECURSIVE CALL: ask again, with one try fewer
+    // whatever that call answers (true/false) is passed straight back up
+    return checkPin(p, triesLeft - 1);
+}
+
+
+
+
+
+
+
+
+// LOGIN: asks for a username, finds the player, then checks their PIN
+// gives back the player's address, or nullptr if login failed
+Player* loginPlayer(vector<Player>& players)
+{
+    // show the title bar:  ======= LOGIN =======
+    printHeader("LOGIN");
+
+    // ask for the username
+    string name = readWord("Username: ");
+
+    // make it lowercase, because usernames are stored in lowercase
+    for (int i = 0; i < name.length(); i++)
+    {
+        name[i] = tolower(name[i]);
+    }
+
+    // look for this player using findPlayer (ACC-3)
+    Player* p = findPlayer(players, name);
+
+    // nobody has this name: login fails
+    if (p == nullptr)
+    {
+        cout << "No such player." << endl;
+        return nullptr;
+    }
+
+    // check the PIN, starting with 3 tries
+    if (checkPin(p, 3))
+    {
+        cout << "Welcome back, " << p->name << "!" << endl;
+        return p;             // login worked: give back this player's address
+    }
+
+    return nullptr;           // 3 wrong PINs: login fails
 }

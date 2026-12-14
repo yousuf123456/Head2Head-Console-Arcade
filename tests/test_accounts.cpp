@@ -72,6 +72,8 @@ void testACC2() {
     check("the guest was not saved (only 2 lines)", !hasThirdLine);
 }
 
+
+
 // ACC-4 register (type the answers shown below)
 void testACC4() {
     cout << "\n=== ACC-4 ===\n";
@@ -101,6 +103,24 @@ void testACC4() {
 }
 
 
+// ACC-5 login with recursive PIN retries
+void testACC5() {
+    cout << "\n=== ACC-5 ===\n";
+    vector<Player> players(1);
+    players[0].name = "ali";
+    players[0].pin = "1234";
+
+    // Type: Ali  then  0000  then  1234     (wrong once, then right)
+    Player* p = loginPlayer(players);
+    check("logged in after one wrong PIN", p != nullptr && p->name == "ali");
+
+    // Type: zed     (unknown username)
+    check("unknown username returns nullptr", loginPlayer(players) == nullptr);
+
+    // Type: 1111  2222  3333     (three wrong PINs)
+    check("checkPin gives up after 3 wrong tries", checkPin(&players[0], 3) == false);
+}
+
 
 
 
@@ -114,5 +134,6 @@ int main() {
     if (n == 3 || n == 0) testACC3();
     if (n == 2 || n == 0) testACC2();
     if (n == 4 || n == 0) testACC4();
+    if (n == 5 || n == 0) testACC5();
     return 0;
 }
