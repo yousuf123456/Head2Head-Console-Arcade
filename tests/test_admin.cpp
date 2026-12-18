@@ -28,6 +28,7 @@ void testADM1() {
     check("3 wrong tries -> false", adminLogin(3) == false);
 }
 
+
 // ADM-2 view all players (check by eye)
 void testADM2() {
     cout << "\n=== ADM-2 ===\n";
@@ -39,6 +40,7 @@ void testADM2() {
     vector<Player> none;
     listPlayers(none);
 }
+
 
 // ADM-3 view match log, newest first (check by eye)
 void testADM3() {
@@ -52,6 +54,29 @@ void testADM3() {
 }
 
 
+// ADM-4 delete a player
+void testADM4() {
+    cout << "\n=== ADM-4 ===\n";
+    vector<Player> players(3);
+    players[0].name = "ali";
+    players[1].name = "sara";
+    players[2].name = "hamza";
+
+    // Type: sara   then   y
+    deletePlayer(players);
+    check("2 players left", players.size() == 2);
+    check("ali and hamza remain, in order", players.size() == 2 && players[0].name == "ali" && players[1].name == "hamza");
+
+    // Type: zed     (unknown: a message, nothing removed)
+    deletePlayer(players);
+    check("an unknown name removes nothing", players.size() == 2);
+
+    // Type: ali   then   n     (answer no)
+    deletePlayer(players);
+    check("answering n keeps the player", players.size() == 2);
+}
+
+
 int main() {
     srand(time(0));
     int n;
@@ -62,6 +87,7 @@ int main() {
     if (n == 1 || n == 0) testADM1();
     if (n == 2 || n == 0) testADM2();
     if (n == 3 || n == 0) testADM3();
+    if (n == 4 || n == 0) testADM4();
     
     return 0;
 }

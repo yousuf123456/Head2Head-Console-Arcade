@@ -1,4 +1,5 @@
 #include "admin.h"
+#include "accounts.h"
 #include "utils.h"
 #include <iostream>
 #include <fstream>
@@ -93,6 +94,45 @@ void showMatchLog(const vector<Match>& matches){
         << setw(10) << matches[i].p1 << " vs " << setw(10) << matches[i].p2 
         << setw(13) << matches[i].game << matches[i].winner << endl;
     }
+}
+
+// Purpose: lets the admin permanently delete a player account after confirming.
+// In: the real list of players (& so the player is removed from the app's own list).
+// Out: nothing; prints whether the player was deleted.
+void deletePlayer(vector<Player>& players){
+
+    string name = readWord("Delete which player? ");
+
+    // find the player's position; -1 means "not found yet"
+    int index = -1;
+    for (int i = 0; i < players.size(); i++){
+        if (players[i].name == name){
+            index = i;
+            break;      // found, so stop searching
+        }
+    }
+
+    if (index == -1){
+        cout << "No such player" << endl;
+        return;
+    }
+
+    // answering n (false) means: stop, delete nothing
+    if (!readYesNo("Delete " + name + " permanently? (y/n): "))
+        return;
+
+    // begin() + index = the position of that player; erase removes it
+    players.erase(players.begin() + index);
+
+    savePlayers(players);
+
+    cout << name << " deleted." << endl;
+}
+
+
+
+void resetPlayerStats(vector<Player>& players){
+    
 }
 
 
