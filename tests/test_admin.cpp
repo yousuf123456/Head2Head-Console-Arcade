@@ -76,6 +76,22 @@ void testADM4() {
     check("answering n keeps the player", players.size() == 2);
 }
 
+// ADM-5 reset a player's stats
+void testADM5() {
+    cout << "\n=== ADM-5 ===\n";
+    vector<Player> players(2);
+    players[0].name = "ali";
+    players[0].points = 41;  players[0].wins = 12;  players[0].draws = 5;  players[0].losses = 5;
+    players[1].name = "sara";
+    players[1].points = 30;
+
+    // Type: ali   then   y
+    resetPlayerStats(players);
+    check("ali's numbers are all 0", players[0].points == 0 && players[0].wins == 0
+                                     && players[0].draws == 0 && players[0].losses == 0);
+    check("ali's account still exists", players.size() == 2 && players[0].name == "ali");
+    check("sara is untouched", players[1].points == 30);
+}
 
 int main() {
     srand(time(0));
@@ -88,6 +104,7 @@ int main() {
     if (n == 2 || n == 0) testADM2();
     if (n == 3 || n == 0) testADM3();
     if (n == 4 || n == 0) testADM4();
+    if (n == 5 || n == 0) testADM5();
     
     return 0;
 }

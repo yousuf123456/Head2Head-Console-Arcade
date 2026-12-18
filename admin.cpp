@@ -130,9 +130,31 @@ void deletePlayer(vector<Player>& players){
 }
 
 
-
+// Purpose: wipes one player's points and W/D/L back to 0, but keeps their account.
+// In: the real list of players (we change a player inside it through a pointer).
+// Out: nothing, just prints what happened.
 void resetPlayerStats(vector<Player>& players){
-    
+
+    string name = readWord("Reset which player? ");
+
+    // findPlayer hands us the address of that player inside the list (or nullptr)
+    Player* p = findPlayer(players, name);
+    if (p == nullptr){
+        cout << "No such player" << endl;
+        return;
+    }
+
+    if (!readYesNo("Reset " + name + "'s stats? (y/n): "))
+        return;
+
+    // changing through the pointer changes the real player in the list
+    p->points = 0;
+    p->wins = 0;
+    p->draws = 0;
+    p->losses = 0;
+
+    savePlayers(players);
+    cout << name << ": 0 pts 0W 0D 0L" << endl;
 }
 
 
