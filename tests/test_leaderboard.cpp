@@ -3,6 +3,7 @@
 #include "check.h"
 #include <cstdlib>
 #include <ctime>
+#include <algorithm>   // sort
 
 // ===== test functions: paste each piece's test function below this line =====
 
@@ -17,7 +18,9 @@ void testLB1() {
     check("more points ranks higher", rankBefore(players[2], players[0]));
     check("equal points: more wins ranks higher", rankBefore(players[0], players[1]));
 
-    vector<Player> ranked = rankPlayers(players);
+    // the same copy + sort that showLeaderboard does
+    vector<Player> ranked = players;
+    sort(ranked.begin(), ranked.end(), rankBefore);
     check("order is c, a, b", ranked[0].name == "c" && ranked[1].name == "a" && ranked[2].name == "b");
     check("the original list is unchanged", players[0].name == "a" && players[2].name == "c");
 }

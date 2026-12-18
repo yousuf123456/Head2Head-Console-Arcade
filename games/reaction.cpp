@@ -61,12 +61,6 @@ void drawProgress(const string& name, const char combo[], int length, int progre
 }
 
 
-// Calculate the elapsed time in ms from the starting time
-int elapsedTimeInMs(chrono::steady_clock::time_point start) {
-    return chrono::duration_cast<chrono::milliseconds>(chrono::steady_clock::now() - start).count();
-}
-
-
 // Waits for the round to start
 int waitForGo(int waitMs) {
     // To clear any previous pressed key value from the buffer, so it doesn't affect the current round
@@ -77,7 +71,9 @@ int waitForGo(int waitMs) {
 
     cout << "Wait for round to start!" << endl;
 
-    while (elapsedTimeInMs(start) < waitMs) {
+    // Loop until waitMs milliseconds have passed since start
+    // (now - start = the time passed; duration_cast turns it into milliseconds; count() gives the number)
+    while (chrono::duration_cast<chrono::milliseconds>(chrono::steady_clock::now() - start).count() < waitMs) {
         if (_kbhit()) {
             // tolower function returns the ASCII equivalent value of the charecter
             char key = char(tolower(_getch()));
@@ -143,29 +139,6 @@ int raceRound(const char combo[2][3], int length, const string& p1, const string
 
 }
 
-// Waits until Enter is pressed, using _getch like the rest of this game.
-// (pauseScreen reads with cin, which never sees the keys _getch already took,
-//  so keys pressed in the race would be left behind and confuse it.)
-void waitForEnter() {
-    // Throw away any keys still waiting from the race
-    while (_kbhit()) _getch();
-
-    cout << "Press Enter to continue!";
-
-    // Enter is read by _getch as '\r'; every other key is ignored
-    while (_getch() != '\r') {}
-}
-
-// Shows who won the round and the match score so far
-void roundResult(int current_round, int winner, const string& p1, const string& p2, int p1_round_wins, int p2_round_wins) {
-    cout << "ROUND " << current_round << "\n\n";
-
-    if(winner == 1) cout << p1 << " wins this round!" << endl;
-    if(winner == 2) cout << p2 << " wins this round!" << endl;
-
-    cout << "\t\t" << p1 << " " << p1_round_wins << " : " << p2_round_wins << " " << p2 << "\n\n";
-}
-
 // Plays a best-of-5 match: rounds go on until one player has 3 round wins.
 // A round always has a winner, so the match lasts at most 5 rounds.
 // Returns 1 if p1 wins the match, 2 if p2 wins (never 0).
@@ -205,8 +178,18 @@ int playReactionDuel(const string& p1, const string& p2) {
         if(winner == 1) p1_round_wins++;
         else p2_round_wins++;
 
-        roundResult(current_round, winner, p1, p2, p1_round_wins, p2_round_wins);
-        waitForEnter();
+        // Show who won the round and the match score so far
+        cout << "ROUND " << current_round << "\n\n";
+        if(winner == 1) cout << p1 << " wins this round!" << endl;
+        if(winner == 2) cout << p2 << " wins this round!" << endl;
+        cout << "\t\t" << p1 << " " << p1_round_wins << " : " << p2_round_wins << " " << p2 << "\n\n";
+
+        // Wait for Enter using _getch like the rest of this game.
+        // (pauseScreen reads with cin, which never sees the keys _getch already took,
+        //  so keys pressed in the race would be left behind and confuse it.)
+        while (_kbhit()) _getch();             // throw away any keys still waiting from the race
+        cout << "Press Enter to continue!";
+        while (_getch() != '\r') {}            // Enter is read by _getch as '\r'; other keys are ignored
 
         current_round++;
     }

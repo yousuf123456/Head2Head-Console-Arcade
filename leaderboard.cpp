@@ -18,21 +18,15 @@ bool rankBefore( const Player& a, const Player& b){
 
 }
 
-// Purpose: Sorts a vector of players using rankBefore function based on wins and points.
-// In: A copy of vector of players. Using a copy so that the real list's order, and hence it's 
-//     pointers are not altered
-// Out: A sorted vector of players.
-vector<Player> rankPlayers(vector<Player> players){
-    sort(players.begin(), players.end(), rankBefore);
-    return players;
-}
-
 // Purpose: Printing a ranked leaderboard of all the players
 // In: List of Players (read only)
 // Out: nothing, the function only prints
 void showLeaderboard(const vector<Player>& players){
 
-    vector<Player> ranked = rankPlayers(players);
+    // Sort a COPY of the list, using rankBefore to decide the order. The real list's order,
+    // and hence the pointers to the signed-in players, are not altered.
+    vector<Player> ranked = players;
+    sort(ranked.begin(), ranked.end(), rankBefore);
 
     if (ranked.size() == 0) {
         cout << "No players yet" << endl;

@@ -18,9 +18,14 @@ void testADM1() {
     check("first run gives the default password", loadAdminPassword() == "admin123");
     check("...and still gives it the second time", loadAdminPassword() == "admin123");
 
-    saveAdminPassword("letmein");
+    ofstream out(ADMIN_FILE);                   // save a different password by hand
+    out << "letmein";
+    out.close();
     check("a saved password is loaded back", loadAdminPassword() == "letmein");
-    saveAdminPassword("admin123");              // put the default back
+
+    out.open(ADMIN_FILE);                       // put the default back
+    out << "admin123";
+    out.close();
 
     // Type: wrong   then   admin123
     check("right password on the 2nd try", adminLogin(3) == true);

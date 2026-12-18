@@ -8,15 +8,6 @@
 
 using namespace std;
 
-// Purpose: Saves the new admin password inside a txt file.
-// In: The new Password.
-// Out: Nothing (void function)
-void saveAdminPassword(const string& password){
-
-    ofstream file(ADMIN_FILE);
-    file << password;
-}
-
 // Purpose: returns the saved admin password by reading it through the ADMIN_FILE txt file.
 // Also sets the default password if the txt file for password doesn't exist.
 // In: nothing
@@ -27,7 +18,9 @@ string loadAdminPassword(){
     string password;
 
     if (!file){
-        saveAdminPassword("admin123");
+        // No file yet (first run): save the default password into a new file
+        ofstream newFile(ADMIN_FILE);
+        newFile << "admin123";
         return "admin123";
     }
     else{

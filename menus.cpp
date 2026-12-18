@@ -61,19 +61,6 @@ void showSplash()
     pauseScreen("");   // the banner already says Press Enter
 }
 
-// Prepares the app once at the start: randomness and all saved data.
-// players, matches are references: they fill runApp's real lists, not copies.
-void startUp(vector<Player>& players, vector<Match>& matches) {
-    srand(time(0));                          // once per run, so random numbers differ each run
-
-    players = loadPlayers();                 // put the saved players into runApp's list
-    matches = loadMatches();                 // the same for the saved matches
-
-    // Room to grow: if the list never has to move in memory when players are added,
-    // the pointers to the signed-in players (Player*) stay valid
-    players.reserve(players.size() + 100);
-}
-
 // Shows the list of games and returns the choice: 1-3 = a game, 0 = Back
 int gameMenu() {
     clearScreen();
@@ -85,19 +72,6 @@ int gameMenu() {
     cout << "  0. Back\n\n";
 
     return readInt("Choose: ", 0, NUMBER_OF_GAMES);
-}
-
-// Returns the name of game number 1-3 (the name saved in matches.txt)
-string gameName(int game) {
-    return GAME_NAMES[game];
-}
-
-// Clears the screen and shows the rules card of one game, then waits for Enter
-void showRules(int game) {
-    clearScreen();
-    printHeader(gameName(game));
-    cout << RULES[game] << "\n";
-    pauseScreen("Press Enter to start...");
 }
 
 // Starts game number 1-3 and returns its result: 1 = p1 won, 2 = p2 won, 0 = draw.
@@ -124,11 +98,12 @@ int playGame(int game, const string& p1, const string& p2) {
 int resultScreen(int game, int result, Player* p1, Player* p2,
                  vector<Player>& players, vector<Match>& matches) {
     // Save the result first (points + match). *p1 = the player that p1 points to.
-    recordResult(*p1, *p2, gameName(game), result, players, matches);
+    // GAME_NAMES[game] = the game's name saved in matches.txt, e.g. "Nim"
+    recordResult(*p1, *p2, GAME_NAMES[game], result, players, matches);
 
     cout << "\n";
     printHeader("RESULT");
-    cout << "  " << gameName(game) << ": ";
+    cout << "  " << GAME_NAMES[game] << ": ";
 
     if (result == 1)      cout << p1->name << " wins!\n";
     else if (result == 2) cout << p2->name << " wins!\n";
@@ -149,7 +124,12 @@ void gameLoop(Player* p1, Player* p2, vector<Player>& players, vector<Match>& ma
 
     // g == 0 means Back, so playGame is only ever called with a real game number
     while (g != 0) {
-        showRules(g);
+        // The rules card of the chosen game, then wait for Enter
+        clearScreen();
+        printHeader(GAME_NAMES[g]);
+        cout << RULES[g] << "\n";
+        pauseScreen("Press Enter to start...");
+
         int r = playGame(g, p1->name, p2->name);
         int next = resultScreen(g, r, p1, p2, players, matches);
 
@@ -279,7 +259,14 @@ void runApp() {
     vector<Player> players;
     vector<Match> matches;
 
-    startUp(players, matches); 
+    srand(time(0));                          // once per run, so random numbers differ each run
+
+    players = loadPlayers();                 // fill the list with the saved players
+    matches = loadMatches();                 // the same for the saved matches
+
+    // Room to grow: if the list never has to move in memory when players are added,
+    // the pointers to the signed-in players (Player*) stay valid
+    players.reserve(players.size() + 100);
 
     showSplash();
 
