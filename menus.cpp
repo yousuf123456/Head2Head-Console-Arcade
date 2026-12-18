@@ -1,3 +1,4 @@
+
 #include <vector>
 #include <ctime>     // time() for srand
 #include <cstdlib>   // srand
@@ -239,6 +240,7 @@ void startSession(vector<Player>& players, vector<Match>& matches) {
 
     // nullptr: there is no other player yet when Player 1 signs in
     Player* p1 = signInScreen(players, 1, nullptr, guest1);
+    
     if (p1 == nullptr) return;      // Back: return to the main menu
 
     // p1 is passed so the sign-in screen can refuse the same account twice
@@ -296,7 +298,9 @@ void runApp() {
     vector<Player> players;
     vector<Match> matches;
 
-    startUp(players, matches);
+    startUp(players, matches); 
+
     showSplash();
+
     mainMenu(players, matches);   // runs until Exit
 }

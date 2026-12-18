@@ -2,14 +2,13 @@
 
 #include <string>
 #include <iostream>
-#include <ctime>
+#include <ctime> // for time_t, time(), localtime()
 #include <iomanip>
 #include <sstream>
 
-#include <cstdlib>
+#include <cstdlib> // For system("cls") and rand()
+
 #include <fstream>   // for ifstream (reading files)
-#include <cctype>    // for toupper
-#include <vector>    // for vector
 
 using namespace std;
 
@@ -30,7 +29,7 @@ void pauseScreen(string prompt){
 
 // title taken as reference for fast and memory efficient execution, no unnecessary copy is made
 // To print a title with equal signs on both sides
-void printHeader(const string& title, int width ){
+void printHeader(const string& title, int width){
     // Calculating the number of equal signs to print on each side of the title
     // (int) because length() is unsigned: without it a title longer than width would wrap around to a huge number
     int side_equals_width = (width - (int)title.length()) / 2;
@@ -69,9 +68,6 @@ int readInt(const string& prompt, int min, int max){
         cin.ignore(1000, '\n'); // Remove the auto newline or unwanted letters character left in the buffer after reading the integer
         return value;
     }
-
-    // never reached, just avoid compiler warnings
-    return 0;
 };
 
 bool readYesNo(const string& prompt){
@@ -95,11 +91,9 @@ bool readYesNo(const string& prompt){
 
         return (value == 'y' || value == 'Y'); // Return true for 'y' or 'Y', false for 'n' or 'N'
     }
-
-    // never reached, just avoid compiler warnings
-    return true;
 }
 
+// For example used in taking user PIN or username
 string readWord(const string& prompt){
     cout << prompt;
 
@@ -121,9 +115,6 @@ string readWord(const string& prompt){
 
         return value;
     }
-
-    // never reached, just avoid compiler warnings
-    return "";
 }
 
 // Returns random integer between low and high (inclusive)
@@ -156,46 +147,4 @@ string nowTime() {
     ss << put_time(t, "%H:%M");
 
     return ss.str();
-}
-
-// Wait and prompt users to pass the keyboard
-void handOver(const string& toName, const string& fromName){
-    clearScreen();
-
-    cout << endl << "Pass the keyboard to " << toName << ". " << fromName << ", please look away. ";
-    pauseScreen(); // Wait for them to press enter
-
-    clearScreen();
-}; 
-
-
-// LOAD WORDS: reads a word list file and gives back every word in CAPITALS
-// if the file can't be opened, it gives back a small built-in list instead
-vector<string> loadWords(const string& path)
-{
-    vector<string> words;          // the list we will fill and give back
-    ifstream file(path);           // open the file for reading
-
-    // file could not be opened (missing or wrong name): use a backup list
-    if (!file)
-    {
-        cout << "Warning: could not open " << path << ", using built-in words." << endl;
-        return { "APPLE", "HOUSE", "PLANT", "MOUSE", "CHAIR" };
-    }
-
-    string word;                   // box for one word at a time
-
-    // read one word at a time; the loop stops by itself at the end of the file
-    while (file >> word)
-    {
-        // change every letter to a capital, e.g. "pencil" becomes "PENCIL"
-        for (int i = 0; i < word.length(); i++)
-        {
-            word[i] = toupper(word[i]);
-        }
-
-        words.push_back(word);     // add this word to the end of the list
-    }
-
-    return words;                  // give back the full list
 }

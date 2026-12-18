@@ -4,6 +4,7 @@
 #include <iostream>
 #include <fstream>
 #include <iomanip>
+#include <cctype>     // tolower
 
 using namespace std;
 
@@ -103,6 +104,11 @@ void deletePlayer(vector<Player>& players){
 
     string name = readWord("Delete which player? ");
 
+    // usernames are stored in lowercase, so "Ali" must become "ali" to be found
+    for (int i = 0; i < name.length(); i++){
+        name[i] = tolower(name[i]);
+    }
+
     // find the player's position; -1 means "not found yet"
     int index = -1;
     for (int i = 0; i < players.size(); i++){
@@ -136,6 +142,11 @@ void deletePlayer(vector<Player>& players){
 void resetPlayerStats(vector<Player>& players){
 
     string name = readWord("Reset which player? ");
+
+    // usernames are stored in lowercase, so "Ali" must become "ali" to be found
+    for (int i = 0; i < name.length(); i++){
+        name[i] = tolower(name[i]);
+    }
 
     // findPlayer hands us the address of that player inside the list (or nullptr)
     Player* p = findPlayer(players, name);

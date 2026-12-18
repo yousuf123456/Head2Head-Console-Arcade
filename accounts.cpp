@@ -5,10 +5,11 @@
 
 using namespace std;
 
-// Reads every player saved in players.txt into a list.
+// Reads every player saved in players.txt into a array.
 // Each line is: name pin points wins draws losses   (e.g. "ali 1234 41 12 5 5")
-// If the file does not exist yet, it is created empty and an empty list is returned.
+// If the file does not exist yet, it is created empty and an empty array is returned.
 // Out: the list of all saved players.
+
 vector<Player> loadPlayers()
 {
     vector<Player> players;
@@ -42,7 +43,6 @@ vector<Player> loadPlayers()
     file.close();
     return players;
 }
-#include "accounts.h"
 
 // searches the list for a player with this name
 // returns the address of that player, or nullptr if not found
@@ -255,6 +255,7 @@ Player* loginPlayer(vector<Player>& players)
 // other = the player already signed in (Player 1), or nullptr when signing in Player 1
 // guestSlot = only for the optional Guest choice (not used yet)
 // gives back the player who signed in, or nullptr if they chose Back
+
 Player* signInScreen(vector<Player>& players, int playerNumber,
                      const Player* other, Player& guestSlot)
 {

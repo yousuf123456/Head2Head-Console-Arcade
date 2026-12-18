@@ -20,8 +20,6 @@ struct Match {
 const string PLAYERS_FILE = "data/players.txt"; 
 const string MATCHES_FILE = "data/matches.txt";
 const string ADMIN_FILE = "data/admin.txt";
-const string WORDS_FILE = "data/words.txt";
-const string HANGMAN_WORDS_FILE = "data/hangman_words.txt";
 
 // Game points (kept constant so they are not mistakenly changed in the code)
 const int WIN_POINTS = 3, DRAW_POINTS = 1; 
@@ -30,8 +28,5 @@ const int WIN_POINTS = 3, DRAW_POINTS = 1;
 // ONE WORD each, no spaces: matches.txt is read with >>, which stops at a space,
 // so "Reaction Duel" would be split in two and break loading the match history.
 const string GAME_TIC_TAC_TOE = "TicTacToe";
-const string GAME_HANGMAN = "Hangman";
 const string GAME_NIM = "Nim";
 const string GAME_REACTION_DUEL = "ReactionDuel";
-const string GAME_WORDLE = "Wordle";
-const string GAME_PIG = "Pig";
