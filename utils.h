@@ -10,6 +10,7 @@ void printHeader(const string& title, int width = 40); // Prints a title with eq
 int readInt(const string& prompt, int min, int max);   // asks again until valid
 bool readYesNo(const string& prompt);                  // y / n
 string readWord(const string& prompt);                 // one word, no spaces
+string toLowercase(string text);                       // "Ali" -> "ali"
 
 int randomInt(int low, int high);   // input range inclusive
 int coinToss();                      // returns 1 or 2

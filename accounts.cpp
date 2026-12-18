@@ -1,7 +1,7 @@
 #include "accounts.h"
 #include "utils.h"     // for printHeader and readWord (Yousuf's helpers)
 #include <fstream>     // for ofstream (savePlayers)
-#include <cctype>      // for tolower and isdigit
+#include <cctype>      // for isdigit
 
 using namespace std;
 
@@ -55,13 +55,15 @@ Player *findPlayer(vector<Player> &players, const string &name)
             return &players[i];
         }
     }
+
     return nullptr;
 }
 
 // writes every registered player to players.txt, one line each
 void savePlayers(const vector<Player> &players)
 {
-    ofstream file(PLAYERS_FILE); // opening this way empties the file first
+    fstream file; // opening this way empties the file first
+    file.open(PLAYERS_FILE, ios::out); // ios::out = open for writing (empties the file)
 
     for (int i = 0; i < players.size(); i++)
     {
@@ -97,10 +99,7 @@ Player *registerPlayer(vector<Player> &players)
 
         // change every letter to lowercase, e.g. "Sara" becomes "sara"
         // so "Sara" and "sara" can't become two different accounts
-        for (int i = 0; i < name.length(); i++)
-        {
-            name[i] = tolower(name[i]);
-        }
+        name = toLowercase(name);
 
         // look for this name in the list using findPlayer (ACC-3)
         // if it gives back an address (not nullptr), someone already has it
@@ -108,6 +107,7 @@ Player *registerPlayer(vector<Player> &players)
         {
             cout << "Username taken, try another." << endl;
             // the loop goes round again and asks for a new name
+            continue;
         }
         else
         {
@@ -168,8 +168,9 @@ Player *registerPlayer(vector<Player> &players)
     // ---------------- STEP 6: give back the new player ----------------
     // players.back() = the last player in the list (the one we just added)
     // & = its address, so the rest of the app can update this exact player
-    return &players.back();
+    return &(players.back());
 }
+
 
 // CHECK PIN (recursive): asks for the player's PIN
 // gives back true if they type it right before running out of tries
@@ -186,7 +187,7 @@ bool checkPin(const Player* p, int triesLeft)
     string pin = readWord("PIN: ");
 
     // right PIN: success
-    if (pin == p->pin)        // p->pin = the PIN of the player that p points to
+    if (pin == (*p).pin)        // p->pin = the PIN of the player that p points to
     {
         return true;
     }
@@ -217,10 +218,7 @@ Player* loginPlayer(vector<Player>& players)
     string name = readWord("Username: ");
 
     // make it lowercase, because usernames are stored in lowercase
-    for (int i = 0; i < name.length(); i++)
-    {
-        name[i] = tolower(name[i]);
-    }
+    name = toLowercase(name);
 
     // look for this player using findPlayer (ACC-3)
     Player* p = findPlayer(players, name);

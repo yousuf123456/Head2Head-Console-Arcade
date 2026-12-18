@@ -4,7 +4,6 @@
 #include <iostream>
 #include <fstream>
 #include <iomanip>
-#include <cctype>     // tolower
 
 using namespace std;
 
@@ -14,17 +13,26 @@ using namespace std;
 // Out: the stored password.
 string loadAdminPassword(){
 
-    ifstream file(ADMIN_FILE);
+    fstream file;
+    file.open(ADMIN_FILE, ios::in);
+
     string password;
 
     if (!file){
         // No file yet (first run): save the default password into a new file
-        ofstream newFile(ADMIN_FILE);
+        fstream newFile;
+        newFile.open(ADMIN_FILE, ios::out);
+
         newFile << "admin123";
+        newFile.close();
+
         return "admin123";
     }
+
     else{
         file >> password;
+        file.close();
+
         return password;
     }   
 }
@@ -38,7 +46,9 @@ bool adminLogin(int triesLeft) {
         cout << "Too many wrong tries" << endl;
         return false;
     }
+
     string password = readWord("Admin password: ");
+
     if ( password == loadAdminPassword())
         return true;
     else{
@@ -59,6 +69,7 @@ void listPlayers(const vector<Player>& players){
         cout << "No players yet" << endl;
         return;
     }
+    
     // printing the column titles
     cout << left << setw(12) << "Name" << setw(5) << "Pts" 
     << setw(4) << "W" << setw(4) << "D" << setw(4) << "L" << endl;
@@ -94,13 +105,10 @@ void showMatchLog(const vector<Match>& matches){
 // In: the real list of players (& so the player is removed from the app's own list).
 // Out: nothing; prints whether the player was deleted.
 void deletePlayer(vector<Player>& players){
-
     string name = readWord("Delete which player? ");
 
     // usernames are stored in lowercase, so "Ali" must become "ali" to be found
-    for (int i = 0; i < name.length(); i++){
-        name[i] = tolower(name[i]);
-    }
+    name = toLowercase(name);
 
     // find the player's position; -1 means "not found yet"
     int index = -1;
@@ -133,16 +141,14 @@ void deletePlayer(vector<Player>& players){
 // In: the real list of players (we change a player inside it through a pointer).
 // Out: nothing, just prints what happened.
 void resetPlayerStats(vector<Player>& players){
-
     string name = readWord("Reset which player? ");
 
     // usernames are stored in lowercase, so "Ali" must become "ali" to be found
-    for (int i = 0; i < name.length(); i++){
-        name[i] = tolower(name[i]);
-    }
+    name = toLowercase(name);
 
     // findPlayer hands us the address of that player inside the list (or nullptr)
     Player* p = findPlayer(players, name);
+
     if (p == nullptr){
         cout << "No such player" << endl;
         return;
@@ -152,10 +158,10 @@ void resetPlayerStats(vector<Player>& players){
         return;
 
     // changing through the pointer changes the real player in the list
-    p->points = 0;
-    p->wins = 0;
-    p->draws = 0;
-    p->losses = 0;
+    (*p).points = 0;
+    (*p).wins = 0;
+    (*p).draws = 0;
+    (*p).losses = 0;
 
     savePlayers(players);
     cout << name << ": 0 pts 0W 0D 0L" << endl;
@@ -169,6 +175,7 @@ void adminPanel(vector<Player>& players, vector<Match>& matches){
     while (true){
         clearScreen();
         printHeader("ADMIN PANEL", 40);
+
         cout << "  1. View all players" << endl;
         cout << "  2. View match log" << endl;
         cout << "  3. Delete a player" << endl;
@@ -176,6 +183,7 @@ void adminPanel(vector<Player>& players, vector<Match>& matches){
         cout << "  0. Logout" << endl;
 
         int choice = readInt("Choose: ", 0, 4);
+
         if (choice == 0)
             return;
 

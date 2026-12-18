@@ -9,6 +9,7 @@
 #include <cstdlib> // For system("cls") and rand()
 
 #include <fstream>   // for ifstream (reading files)
+#include <cctype>    // for tolower
 
 using namespace std;
 
@@ -115,6 +116,16 @@ string readWord(const string& prompt){
 
         return value;
     }
+}
+
+// Returns the text with every letter in lowercase, e.g. "Ali" -> "ali".
+// Usernames are stored in lowercase, so a typed name must be lowercased before searching or saving.
+// text is a copy (passed by value), so changing it here does not change the caller's string.
+string toLowercase(string text){
+    for (int i = 0; i < text.length(); i++){
+        text[i] = tolower(text[i]);
+    }
+    return text;
 }
 
 // Returns random integer between low and high (inclusive)
