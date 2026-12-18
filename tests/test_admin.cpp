@@ -93,6 +93,20 @@ void testADM5() {
     check("sara is untouched", players[1].points == 30);
 }
 
+
+// ADM-8 admin panel menu
+void testADM8() {
+    cout << "\n=== ADM-8 ===\n";
+    vector<Player> players(1);
+    players[0].name = "ali";
+    vector<Match> matches;
+
+    // Type: 1 (view players), Enter, 2 (match log), Enter, 0 (logout)
+    adminPanel(players, matches);
+    cout << "Back from the admin panel: Logout works.\n";
+}
+
+
 int main() {
     srand(time(0));
     int n;
@@ -105,6 +119,7 @@ int main() {
     if (n == 3 || n == 0) testADM3();
     if (n == 4 || n == 0) testADM4();
     if (n == 5 || n == 0) testADM5();
+    if (n == 8 || n == 0) testADM8();
     
     return 0;
 }

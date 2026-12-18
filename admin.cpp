@@ -157,4 +157,33 @@ void resetPlayerStats(vector<Player>& players){
     cout << name << ": 0 pts 0W 0D 0L" << endl;
 }
 
+// Purpose: the admin's menu, it keeps showing until the admin logs out.
+// In: the app's real players and matches lists (so deletes/resets actually stick).
+// Out: nothing, returns to the main menu on 0.
+void adminPanel(vector<Player>& players, vector<Match>& matches){
+
+    while (true){
+        clearScreen();
+        printHeader("ADMIN PANEL", 40);
+        cout << "  1. View all players" << endl;
+        cout << "  2. View match log" << endl;
+        cout << "  3. Delete a player" << endl;
+        cout << "  4. Reset a player's stats" << endl;
+        cout << "  0. Logout" << endl;
+
+        int choice = readInt("Choose: ", 0, 4);
+        if (choice == 0)
+            return;
+
+        switch (choice){
+            case 1: listPlayers(players);      break;
+            case 2: showMatchLog(matches);     break;
+            case 3: deletePlayer(players);     break;
+            case 4: resetPlayerStats(players); break;
+        }
+
+        pauseScreen();   // give the admin a moment to read before the menu comes back
+    }
+}
+
 
