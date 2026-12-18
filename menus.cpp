@@ -237,14 +237,13 @@ void startSession(vector<Player>& players, vector<Match>& matches) {
     // A place for each player to live if they choose to play as a guest
     Player guest1, guest2;
 
-    // Player* p1 = signInScreen(players, 1, nullptr, guest1);   // WAITING: Orainub, ACC-7
-    // if (p1 == nullptr) return;                                 // WAITING: Orainub, ACC-7
-    // Player* p2 = signInScreen(players, 2, p1, guest2);        // WAITING: Orainub, ACC-7
-    // if (p2 == nullptr) return;                                 // WAITING: Orainub, ACC-7
-    guest1.name = "Player1";  guest1.isGuest = true;             // TEMPORARY
-    guest2.name = "Player2";  guest2.isGuest = true;             // TEMPORARY
-    Player* p1 = &guest1;                                        // TEMPORARY
-    Player* p2 = &guest2;                                        // TEMPORARY
+    // nullptr: there is no other player yet when Player 1 signs in
+    Player* p1 = signInScreen(players, 1, nullptr, guest1);
+    if (p1 == nullptr) return;      // Back: return to the main menu
+
+    // p1 is passed so the sign-in screen can refuse the same account twice
+    Player* p2 = signInScreen(players, 2, p1, guest2);
+    if (p2 == nullptr) return;      // Back: return to the main menu
 
     lobby(p1, p2, players, matches);
 }
@@ -279,10 +278,10 @@ void mainMenu(vector<Player>& players, vector<Match>& matches) {
             case 3:
                 clearScreen();
                 if (adminLogin(3)) {
-                    // adminPanel(players, matches);                 // WAITING: Afnan, ADM-8
-                    cout << "Admin panel coming soon\n";             // TEMPORARY
+                    adminPanel(players, matches);   // returns when the admin logs out
+                } else {
+                    pauseScreen();                  // let them read "Too many wrong tries"
                 }
-                pauseScreen();
                 break;
 
             case 4:

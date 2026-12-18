@@ -108,7 +108,7 @@ void recordResult(Player& p1, Player& p2, const string& game, int result,
     // p1 and p2 refer to players inside the list, so the list already holds the new numbers.
     matches.push_back(m);
     appendMatch(m);
-    // savePlayers(players);   // WAITING: Orainub, ACC-2
+    savePlayers(players);      // rewrite players.txt with the new points (ACC-2)
 }
 
 // Works out the whole rivalry between two players from the match list.
