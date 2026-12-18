@@ -59,18 +59,12 @@ Player *findPlayer(vector<Player> &players, const string &name)
 }
 
 // writes every registered player to players.txt, one line each
-// guests are skipped because they are never saved
 void savePlayers(const vector<Player> &players)
 {
     ofstream file(PLAYERS_FILE); // opening this way empties the file first
 
     for (int i = 0; i < players.size(); i++)
     {
-        if (players[i].isGuest)
-        {
-            continue; // skip guests, go to the next player
-        }
-
         file << players[i].name << " "
              << players[i].pin << " "
              << players[i].points << " "
@@ -253,11 +247,10 @@ Player* loginPlayer(vector<Player>& players)
 // SIGN-IN SCREEN: lets one player Login or Register
 // playerNumber = 1 or 2 (shown in the title)
 // other = the player already signed in (Player 1), or nullptr when signing in Player 1
-// guestSlot = only for the optional Guest choice (not used yet)
 // gives back the player who signed in, or nullptr if they chose Back
 
 Player* signInScreen(vector<Player>& players, int playerNumber,
-                     const Player* other, Player& guestSlot)
+                     const Player* other)
 {
     while (true) // keep showing the menu until someone signs in or goes back
     {

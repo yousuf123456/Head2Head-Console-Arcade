@@ -60,12 +60,6 @@ void testHIS3() {
     recordResult(players[0], players[1], "Pig", 0, players, matches);      // draw
     check("a draw gives 1 point each", players[0].points == 4 && players[1].points == 1);
     check("a draw is saved as \"draw\"", matches.size() == 2 && matches[1].winner == "draw");
-
-    Player guest;
-    guest.name = "Guest2";
-    guest.isGuest = true;
-    recordResult(players[0], guest, "Nim", 1, players, matches);           // guest match
-    check("a guest match changes nothing", players[0].points == 4 && matches.size() == 2);
 }
 
 // HIS-4 head-to-head numbers
@@ -83,7 +77,6 @@ void testHIS4() {
     H2HStats s = computeHeadToHead(m, "ali", "sara");
     check("6 matches between ali and sara", s.matches == 6);
     check("ali 4 wins, sara 1 win, 1 draw", s.winsA == 4 && s.winsB == 1 && s.draws == 1);
-    check("points: ali 13, sara 4", s.pointsA == 13 && s.pointsB == 4);
     check("five recent matches kept", s.lastFive.size() == 5);
     check("the oldest of them is the swapped Pig match", s.lastFive.size() == 5 && s.lastFive[0].game == "Pig" && s.lastFive[0].p1 == "sara");
     check("the newest is last", s.lastFive.size() == 5 && s.lastFive[4].game == "Hangman");

@@ -51,12 +51,11 @@ void testACC3() {
 // ACC-2 save players
 void testACC2() {
     cout << "\n=== ACC-2 ===\n";
-    vector<Player> players(3);
+    vector<Player> players(2);
     players[0].name = "ali";    players[0].pin = "1234";
     players[0].points = 9;      players[0].wins = 3;   players[0].losses = 1;
-    players[1].name = "Guest1"; players[1].isGuest = true;           // must NOT be saved
-    players[2].name = "sara";   players[2].pin = "1111";
-    players[2].points = 4;      players[2].wins = 1;   players[2].draws = 1;   players[2].losses = 2;
+    players[1].name = "sara";   players[1].pin = "1111";
+    players[1].points = 4;      players[1].wins = 1;   players[1].draws = 1;   players[1].losses = 2;
 
     savePlayers(players);
 
@@ -69,7 +68,7 @@ void testACC2() {
 
     check("first line is ali's record", line1 == "ali 1234 9 3 0 1");
     check("second line is sara's record", line2 == "sara 1111 4 1 1 2");
-    check("the guest was not saved (only 2 lines)", !hasThirdLine);
+    check("exactly 2 lines were saved", !hasThirdLine);
 }
 
 
@@ -131,19 +130,18 @@ void testACC7() {
     players[0].name = "ali";   players[0].pin = "1234";
     players[1].name = "sara";  players[1].pin = "1111";
     players.reserve(10);
-    Player guest1, guest2;
 
     // Player 1 - type: 1, ali, 1234
-    Player* p1 = signInScreen(players, 1, nullptr, guest1);
+    Player* p1 = signInScreen(players, 1, nullptr);
     check("Player 1 is ali", p1 != nullptr && p1->name == "ali");
 
     // Player 2 - type: 1, ali, 1234   (must be refused: already Player 1)
     //      then type:  1, sara, 1111
-    Player* p2 = signInScreen(players, 2, p1, guest2);
+    Player* p2 = signInScreen(players, 2, p1);
     check("Player 2 is sara", p2 != nullptr && p2->name == "sara");
 
     // Type: 0   (Back)
-    check("Back returns nullptr", signInScreen(players, 2, p1, guest2) == nullptr);
+    check("Back returns nullptr", signInScreen(players, 2, p1) == nullptr);
 }
 
 

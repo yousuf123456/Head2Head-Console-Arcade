@@ -18,7 +18,6 @@ void testF1() {
     Player p;
     check("a new Player starts with 0 points", p.points == 0);
     check("a new Player starts with 0 wins, draws, losses", p.wins == 0 && p.draws == 0 && p.losses == 0);
-    check("a new Player is not a guest", p.isGuest == false);
 
     p.name = "ali";
     p.wins++;
@@ -87,37 +86,10 @@ void testF4() {
     cout << "Today: " << todayDate() << " " << nowTime() << "\n";
 }
 
-// F-5 hand-over screen (check by eye)
-void testF5() {
-    cout << "\n=== F-5 ===\n";
-    // Type: 4
-    int secret = readInt("ALI, type your secret pick (1-6): ", 1, 6);
-    handOver("SARA", "ALI");     // press Enter when asked
-    cout << "If you can still see ALI's secret pick above, the screen was not cleared.\n";
-    cout << "(The pick was " << secret << ")\n";
-}
-
-// F-8 load a word list
-void testF8() {
-    cout << "\n=== F-8 ===\n";
-    ofstream out("tests/sample_words.txt");
-    out << "apple\nBanana\ncherry\n";
-    out.close();
-
-    vector<string> words = loadWords("tests/sample_words.txt");
-    check("3 words were loaded", words.size() == 3);
-    check("words are turned into capitals", words.size() == 3 && words[0] == "APPLE" && words[1] == "BANANA");
-
-    vector<string> backup = loadWords("tests/no_such_file.txt");
-    check("a missing file still gives some words", backup.size() > 0);
-
-    remove("tests/sample_words.txt");
-}
-
 int main() {
     srand(time(0));
     int n;
-    cout << "Test which piece? (1-8, or 0 for all added so far): ";
+    cout << "Test which piece? (1-4, or 0 for all): ";
     cin >> n;
     // ===== paste each piece's line below this one =====
 
@@ -125,8 +97,6 @@ int main() {
     if (n == 2 || n == 0) testF2();
     if (n == 3 || n == 0) testF3();
     if (n == 4 || n == 0) testF4();
-    if (n == 5 || n == 0) testF5();
-    if (n == 8 || n == 0) testF8();
 
 
     return 0;

@@ -134,14 +134,9 @@ int resultScreen(int game, int result, Player* p1, Player* p2,
     else if (result == 2) cout << p2->name << " wins!\n";
     else                  cout << "It's a draw!\n";
 
-    // recordResult saves nothing when a guest played, so say so;
-    // otherwise show the rivalry, which now includes this match
-    if (p1->isGuest || p2->isGuest) {
-        cout << "  Guest match - not saved\n";
-    } else {
-        H2HStats s = computeHeadToHead(matches, p1->name, p2->name);
-        cout << "  " << rivalryLine(s, p1->name, p2->name) << "\n";
-    }
+    // Show the rivalry, which now includes this match
+    H2HStats s = computeHeadToHead(matches, p1->name, p2->name);
+    cout << "  " << rivalryLine(s, p1->name, p2->name) << "\n";
 
     cout << "\n  1. Rematch   2. Another Game   3. Back\n\n";
     return readInt("Choose: ", 1, 3);
@@ -173,12 +168,9 @@ void lobby(Player* p1, Player* p2, vector<Player>& players, vector<Match>& match
         printHeader("LOBBY");
         cout << "  " << p1->name << "  vs  " << p2->name << "\n";
 
-        // Rivalry line only for two real players (guest matches are never saved).
-        // Worked out again each time round, so it includes the games just played.
-        if (!p1->isGuest && !p2->isGuest) {
-            H2HStats s = computeHeadToHead(matches, p1->name, p2->name);
-            cout << "  " << rivalryLine(s, p1->name, p2->name) << "\n";
-        }
+        // Rivalry line: worked out again each time round, so it includes the games just played
+        H2HStats rivalry = computeHeadToHead(matches, p1->name, p2->name);
+        cout << "  " << rivalryLine(rivalry, p1->name, p2->name) << "\n";
 
         cout << "\n  1. Play a Game\n";
         cout << "  2. Head-to-Head\n";
@@ -193,38 +185,31 @@ void lobby(Player* p1, Player* p2, vector<Player>& players, vector<Match>& match
                 gameLoop(p1, p2, players, matches);
                 break;
 
-            case 2:
+            // The { } give each case its own variable s; C++ does not allow
+            // creating a variable inside a case without them
+            case 2: {
                 clearScreen();
-                // A head-to-head needs two real players
-                if (p1->isGuest || p2->isGuest) {
-                    cout << "Not available for guests\n";
-                } else {
-                    H2HStats s = computeHeadToHead(matches, p1->name, p2->name);
-                    showHeadToHead(s, p1->name, p2->name);
-                }
+                H2HStats s = computeHeadToHead(matches, p1->name, p2->name);
+                showHeadToHead(s, p1->name, p2->name);
                 pauseScreen();
                 break;
+            }
 
-            case 3:
+            case 3: {
                 clearScreen();
-                // A profile only needs that one player to be real
-                if (p1->isGuest) cout << "Not available for guests\n";
-                else {
-                    ProfileStats s = computeProfile(*p1, matches);
-                    showProfile(*p1, s);
-                }
+                ProfileStats s = computeProfile(*p1, matches);
+                showProfile(*p1, s);
                 pauseScreen();
                 break;
+            }
 
-            case 4:
+            case 4: {
                 clearScreen();
-                if (p2->isGuest) cout << "Not available for guests\n";
-                else {
-                    ProfileStats s = computeProfile(*p2, matches);
-                    showProfile(*p2, s);
-                }
+                ProfileStats s = computeProfile(*p2, matches);
+                showProfile(*p2, s);
                 pauseScreen();
                 break;
+            }
 
             case 5:
                 return;   // End Session: back to startSession, then the main menu
@@ -235,16 +220,12 @@ void lobby(Player* p1, Player* p2, vector<Player>& players, vector<Match>& match
 // Starts a session: Player 1 signs in, then Player 2, then both go to the lobby.
 // Choosing Back at either sign-in returns to the main menu.
 void startSession(vector<Player>& players, vector<Match>& matches) {
-    // A place for each player to live if they choose to play as a guest
-    Player guest1, guest2;
-
     // nullptr: there is no other player yet when Player 1 signs in
-    Player* p1 = signInScreen(players, 1, nullptr, guest1);
-    
+    Player* p1 = signInScreen(players, 1, nullptr);
     if (p1 == nullptr) return;      // Back: return to the main menu
 
     // p1 is passed so the sign-in screen can refuse the same account twice
-    Player* p2 = signInScreen(players, 2, p1, guest2);
+    Player* p2 = signInScreen(players, 2, p1);
     if (p2 == nullptr) return;      // Back: return to the main menu
 
     lobby(p1, p2, players, matches);

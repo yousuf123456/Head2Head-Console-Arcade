@@ -9,7 +9,6 @@ struct Player {
     string name;
     string pin;
     int points = 0, wins = 0, draws = 0, losses = 0;
-    bool isGuest = false;
 };
 
 struct Match {

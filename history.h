@@ -15,7 +15,7 @@ void recordResult(Player& p1, Player& p2, const string& game, int result,
 
 // ===== Head-to-head between two players =====
 struct H2HStats {
-    int matches = 0, winsA = 0, winsB = 0, draws = 0, pointsA = 0, pointsB = 0;
+    int matches = 0, winsA = 0, winsB = 0, draws = 0;
     vector<Match> lastFive;                                  // their 5 most recent matches, newest last
 };
 H2HStats computeHeadToHead(const vector<Match>& matches, const string& a, const string& b);   // HIS-4

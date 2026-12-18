@@ -13,6 +13,5 @@ Player* findPlayer(vector<Player>& players, const string& name);   // ACC-3: nul
 Player* registerPlayer(vector<Player>& players);             // ACC-4: returns the new player
 Player* loginPlayer(vector<Player>& players);                // ACC-5: nullptr if login failed
 bool checkPin(const Player* p, int triesLeft);               // ACC-5: recursive, asks again with one fewer try
-Player makeGuest(int playerNumber);                          // ACC-6: "Guest1" or "Guest2", isGuest = true
 Player* signInScreen(vector<Player>& players, int playerNumber,
-                     const Player* other, Player& guestSlot);   // ACC-7: nullptr = Back
+                     const Player* other);                   // ACC-7: nullptr = Back

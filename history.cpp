@@ -74,11 +74,8 @@ void applyOutcome(Player& p, char outcome) {
 // In: p1, p2 = the two players (references into the players list, so the list itself changes),
 //     game = the game's name, result = 1 (p1 won), 2 (p2 won) or 0 (draw),
 //     players, matches = the app's real lists.
-// A match with a guest is never saved and changes nobody's numbers.
 void recordResult(Player& p1, Player& p2, const string& game, int result,
                   vector<Player>& players, vector<Match>& matches) {
-    if (p1.isGuest || p2.isGuest) return;
-
     // Turn the result into one letter per player
     char outcome1, outcome2;
     if (result == 1) {
@@ -128,17 +125,9 @@ H2HStats computeHeadToHead(const vector<Match>& matches, const string& a, const 
             s.matches++;
             pairMatches.push_back(m);
 
-            if (m.winner == a) {
-                s.winsA++;
-                s.pointsA += WIN_POINTS;
-            } else if (m.winner == b) {
-                s.winsB++;
-                s.pointsB += WIN_POINTS;
-            } else if (m.winner == "draw") {
-                s.draws++;
-                s.pointsA += DRAW_POINTS;
-                s.pointsB += DRAW_POINTS;
-            }
+            if (m.winner == a)           s.winsA++;
+            else if (m.winner == b)      s.winsB++;
+            else if (m.winner == "draw") s.draws++;
         }
     }
 
@@ -154,7 +143,7 @@ H2HStats computeHeadToHead(const vector<Match>& matches, const string& a, const 
     return s;
 }
 
-// Prints the rivalry screen between a and b: totals, points and their last 5 matches.
+// Prints the rivalry screen between a and b: totals and their last 5 matches.
 // In: s = the numbers from computeHeadToHead, a, b = the two names (all const &: read only).
 void showHeadToHead(const H2HStats& s, const string& a, const string& b) {
     printHeader(a + " vs " + b);
@@ -162,7 +151,6 @@ void showHeadToHead(const H2HStats& s, const string& a, const string& b) {
     cout << "  Played " << s.matches << "    "
          << a << " " << s.winsA << " - " << s.winsB << " " << b
          << "    Draws " << s.draws << "\n";
-    cout << "  Points       " << a << " " << s.pointsA << " - " << s.pointsB << " " << b << "\n";
 
     cout << "  Last 5:\n";
     if (s.lastFive.size() == 0) {
